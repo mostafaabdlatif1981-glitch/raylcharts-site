@@ -62,6 +62,14 @@ export async function onRequestPost({ request, env }) {
     await env.SUBS.put('stk_pushed', D.date);
     out.push = { sent, skip, fail };
   }
+  if (m.check) {
+    const cfg = JSON.parse((await env.SUBS.get('stk_cfg')) || '{}');
+    if (cfg.token) {
+      const me = await fetch(`https://api.telegram.org/bot${cfg.token}/getMe`).then(r => r.json());
+      const wh = await fetch(`https://api.telegram.org/bot${cfg.token}/getWebhookInfo`).then(r => r.json());
+      out.check = { bot: me.result && me.result.username, url: wh.result && wh.result.url, pending: wh.result && wh.result.pending_update_count, last_error: wh.result && wh.result.last_error_message };
+    } else out.check = 'no token';
+  }
   if (m.stats) {
     const ix = JSON.parse((await env.SUBS.get('stku_index')) || '[]');
     out.stats = { users: ix.length };
