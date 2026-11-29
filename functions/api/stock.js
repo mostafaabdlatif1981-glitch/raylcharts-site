@@ -8,7 +8,19 @@ async function tg(cfg, m, p) {
   return r.json();
 }
 const esc = (s) => String(s ?? '').replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]));
-const MAX = 15;
+const MAX = 4;      // حد «أسهمي»
+const WEEK = 4;     // حد الأسهم اللي المشترك يطلب تحليلها في الأسبوع (قرار مصطفى 29/11) — نفس السهم تاني في نفس الأسبوع ببلاش
+function weekKey() { const d = new Date(Date.now() + 2 * 3600e3); d.setUTCDate(d.getUTCDate() - d.getUTCDay()); return d.toISOString().slice(0, 10); } // الأسبوع من الأحد
+async function isAdmin(env, uid) { try { const tc = JSON.parse((await env.SUBS.get('tg_cfg')) || '{}'); return tc.admin && String(tc.admin) === String(uid); } catch (e) { return false; } }
+async function quota(env, uid, sym) {
+  if (await isAdmin(env, uid)) return { ok: true, left: '∞' };
+  const k = 'stkq_' + uid + '_' + weekKey();
+  const used = JSON.parse((await env.SUBS.get(k)) || '[]');
+  if (used.includes(sym)) return { ok: true, left: WEEK - used.length };
+  if (used.length >= WEEK) return { ok: false, used };
+  used.push(sym); await env.SUBS.put(k, JSON.stringify(used), { expirationTtl: 9 * 86400 });
+  return { ok: true, left: WEEK - used.length };
+}
 const f2 = (x) => (x == null || isNaN(x)) ? '—' : (Math.abs(x) < 1 ? Number(x).toFixed(3) : Number(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const sg = (x, d = 2) => (x > 0 ? '+' : '') + Number(x).toFixed(d) + '%';
 const norm = (s) => String(s || '').toUpperCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, ' ').trim();
@@ -31,7 +43,8 @@ const WELCOME = `أهلاً بيك في <b>سهمك مع رايل</b> 📈
 • حركة الكبار في آخر جلسة
 • أي ملاحظة أو خطر نعرفه عليه
 
-وتقدر تضيف لحد ${MAX} سهم لـ «📌 أسهمي»، وكل يوم بعد الإقفال يوصلك ملخص عليهم وتنبيه لو حصل حاجة مهمة.
+⚠️ <b>حدك ${WEEK} أسهم في الأسبوع</b> (من الأحد للسبت). نفس السهم لو طلبته تاني في نفس الأسبوع مش بيتحسب.
+وتقدر تضيف لحد ${MAX} أسهم لـ «📌 أسهمي»، وكل يوم بعد الإقفال يوصلك ملخص عليهم وتنبيه لو حصل حاجة مهمة.
 
 /my أسهمي • /help المساعدة
 ${DISC}`;
@@ -103,15 +116,19 @@ export function analysis(sym, x, date) {
 
 async function sendStock(cfg, env, chat, sym, D, uid) {
   const x = D.s[sym];
+  const mine0 = (await getList(env, uid)).includes(sym);
+  const q = mine0 ? { ok: true, left: null } : await quota(env, uid, sym);
+  if (!q.ok) return tg(cfg, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: `⚠️ خلصت حدك الأسبوع ده: <b>${WEEK} أسهم</b> (${q.used.map(s => D.s[s] ? D.s[s].n : s).join('، ')}).\nتقدر تشوف الأسهم دي تاني براحتك، والحد بيتجدد يوم الأحد.\nواللي في «📌 أسهمي» بيوصلك ملخصهم كل يوم.` });
   const mine = (await getList(env, uid)).includes(sym);
   const kb = { inline_keyboard: [[mine ? { text: '➖ شيله من أسهمي', callback_data: 'del:' + sym } : { text: '📌 ضيفه لأسهمي', callback_data: 'add:' + sym }], [{ text: '📋 أسهمي', callback_data: 'my' }]] };
-  return tg(cfg, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: analysis(sym, x, D.date), reply_markup: kb, protect_content: true });
+  const extra = q.left != null && q.left !== '∞' ? `\n\n🎟️ فاضلك ${q.left} من ${WEEK} أسهم الأسبوع ده.` : '';
+  return tg(cfg, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text: analysis(sym, x, D.date) + extra, reply_markup: kb, protect_content: true });
 }
 
 async function myList(cfg, env, chat, uid, D, edit) {
   const l = await getList(env, uid);
   let text;
-  if (!l.length) text = `لسه ما ضفتش أسهم 🙂\nاكتب رمز أي سهم ودوس «📌 ضيفه لأسهمي». تقدر تضيف لحد ${MAX} سهم.`;
+  if (!l.length) text = `لسه ما ضفتش أسهم 🙂\nاكتب رمز أي سهم ودوس «📌 ضيفه لأسهمي». تقدر تضيف لحد ${MAX} أسهم.`;
   else text = `📌 <b>أسهمي</b> (${l.length}/${MAX}) — إقفال ${esc(D.date)}\n\n` + l.map(s => { const x = D.s[s]; return x ? `• <b>${esc(x.n)}</b> <code>${s}</code>: ${f2(x.c)} (${sg(x.ch)})` : `• ${s}`; }).join('\n') + '\n\nدوس على السهم عشان تشوف تحليله.';
   const kb = { inline_keyboard: l.map(s => [{ text: `📈 ${D.s[s] ? D.s[s].n : s}`, callback_data: 'show:' + s }, { text: '➖', callback_data: 'del:' + s }]) };
   return tg(cfg, 'sendMessage', { chat_id: chat, parse_mode: 'HTML', text, reply_markup: kb });
@@ -145,7 +162,7 @@ async function onCallback(q, cfg, env) {
   let l = await getList(env, id);
   if (act === 'add') {
     if (l.includes(sym)) return tg(cfg, 'answerCallbackQuery', { callback_query_id: q.id, text: 'موجود في أسهمك ✅' });
-    if (l.length >= MAX) return tg(cfg, 'answerCallbackQuery', { callback_query_id: q.id, text: `الحد ${MAX} سهم. شيل سهم الأول من /my`, show_alert: true });
+    if (l.length >= MAX) return tg(cfg, 'answerCallbackQuery', { callback_query_id: q.id, text: `الحد ${MAX} أسهم. شيل سهم الأول من /my`, show_alert: true });
     l.push(sym); await setList(env, id, l);
     return tg(cfg, 'answerCallbackQuery', { callback_query_id: q.id, text: `اتضاف ✅ هيوصلك عليه ملخص كل يوم بعد الإقفال` });
   }
