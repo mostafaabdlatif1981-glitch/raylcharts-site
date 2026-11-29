@@ -1,6 +1,6 @@
 // إدارة بوت «سهمك مع رايل» — محمي بـ SEND_KEY. الرد ما بيرجّعش التوكن.
 // {cfg:{token,secret}} حفظ الإعداد • {data:{date,s}} رفع داتا آخر إقفال (القديمة بتتحفظ stk_p) • {push:true} ملخص يومي لكل مشترك على أسهمه
-import { isActive } from './stock.js';
+import { isActive, analysis } from './stock.js';
 
 const esc = (s) => String(s ?? '').replace(/[<&>]/g, c => ({ '<': '&lt;', '&': '&amp;', '>': '&gt;' }[c]));
 const f2 = (x) => (x == null || isNaN(x)) ? '—' : (Math.abs(x) < 1 ? Number(x).toFixed(3) : Number(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -69,6 +69,14 @@ export async function onRequestPost({ request, env }) {
       const wh = await fetch(`https://api.telegram.org/bot${cfg.token}/getWebhookInfo`).then(r => r.json());
       out.check = { bot: me.result && me.result.username, url: wh.result && wh.result.url, pending: wh.result && wh.result.pending_update_count, last_error: wh.result && wh.result.last_error_message };
     } else out.check = 'no token';
+  }
+  if (m.test) {
+    const cfg = JSON.parse((await env.SUBS.get('stk_cfg')) || '{}');
+    const tc = JSON.parse((await env.SUBS.get('tg_cfg')) || '{}');
+    const D = JSON.parse((await env.SUBS.get('stk_d')) || '{"s":{}}');
+    const x = D.s[m.test];
+    const r = await fetch(`https://api.telegram.org/bot${cfg.token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: Number(tc.admin), parse_mode: 'HTML', text: x ? analysis(m.test, x, D.date) : 'no sym' }) }).then(r => r.json());
+    out.test = { ok: r.ok, err: r.description };
   }
   if (m.stats) {
     const ix = JSON.parse((await env.SUBS.get('stku_index')) || '[]');
