@@ -65,13 +65,15 @@ function go(v){v=(v||$('fq').value).trim();if(!v)return;$('fout').innerHTML='<p>
  fetch('/api/flt?s='+encodeURIComponent(v),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(x){
   if(x.ok)return show(x);
   if(x.many){$('fout').innerHTML='<div class="card fmany"><p>تقصد أنهي سهم؟</p>'+x.many.map(function(m){return '<a data-s="'+m[0]+'">'+m[1]+' '+m[0]+'</a>'}).join('')+'</div>';return}
-  $('fout').innerHTML='<div class="card"><p>'+(x.msg||'حصل خطأ')+'</p>'+(x.limit?'<p><a href="https://t.me/RaylChartsBot?start=filter">💰 الاشتراك</a></p>':'')+'</div>'})}
+  $('fout').innerHTML='<div class="card"><p>'+(x.msg||'حصل خطأ')+'</p>'+(x.limit&&!TWA?'<p><a href="https://t.me/RaylChartsBot?start=filter">💰 الاشتراك</a></p>':'')+'</div>'})}
 function loadList(){fetch('/api/flt?list=1',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(x){if(!x.ok)return;$('fmax').style.display='';
  $('flist').innerHTML='<p>'+x.pass.length+' أسهم عدّوا الفلتر كله (إقفال '+x.date+'):</p>'+x.all.filter(function(a){return a.ok>=7}).map(function(a){return '<div class="frow"><b>'+(a.ok==8?'✅':'🟡')+'</b><div><a data-s="'+a.sym+'" style="cursor:pointer"><b>'+a.n+'</b> '+a.sym+'</a> — '+a.ok+' من 8 • قفل '+F(a.c)+'</div></div>'}).join('')})}
 document.addEventListener('click',function(e){var a=e.target.closest('[data-s]');if(a){$('fq').value=a.getAttribute('data-s');go();scrollTo(0,0)}});
 $('fgo').onclick=function(){go()};$('fq').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 $('flogin').onclick=function(){var c=$('fcode').value.trim();if(!c)return;fetch('/api/ac/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({code:c,dev:dev(),ua:navigator.userAgent})}).then(function(r){return r.json()}).then(function(x){alertBox(x.ok?'✅ اتسجلت':'❌ '+(x.msg||'الكود مش صحيح'));meta()})};
 function alertBox(t){$('ftier').textContent=t}
+var TWA=false;try{if(document.referrer.indexOf('android-app://')==0)sessionStorage.setItem('twa','1');TWA=sessionStorage.getItem('twa')=='1'}catch(e){}
+if(TWA){document.querySelectorAll('a[href*="RaylChartsBot"]').forEach(function(a){a.remove()})}
 var p=new URLSearchParams(location.search).get('s');meta();if(p){$('fq').value=p;go(p)}
 })();</script>
 <footer><div class="wrap">تابعونا على صفحاتنا عشان تعرفوا التحليلات والأخبار وتعاملات الكبار والجديد اللي بنقدمه
