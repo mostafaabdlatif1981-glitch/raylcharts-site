@@ -1,0 +1,91 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فلتر رايل | RAYL</title>
+<meta name="description" content="فلتر رايل: 8 خطوات على أي سهم في البورصة المصرية — المتوسطات والسيولة والنتايج والكبار والإفصاحات.">
+<link rel="icon" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RAYL">
+<link rel="preload" href="fonts/playpen-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/playpen-sans-arabic-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playpen-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="fonts.css?v=1">
+<style>img[width][height]{height:auto}</style>
+<link rel="stylesheet" href="style.css?v=1793798687"><link rel="canonical" href="https://raylcharts.com/filter"></head><body>
+<header class="top"><div class="wrap"><div class="bar"><a class="brand" href="/"><svg aria-label="RAYL" xmlns="http://www.w3.org/2000/svg" viewBox="66 60 1190 326"><path fill="#14532D" d="M95,75 H330 C425,75 472,122 472,176 C472,236 426,272 362,272 H352 V165 H95 Z"/><path fill="#14532D" d="M258,318 L352,280 L428,380 L306,380 Z"/><path fill="#14532D" d="M72,262 L352,137.0 L352,179.0 L72,304 Z"/><path fill="#14532D" d="M72,326 L352,201.0 L352,255.0 L72,380 Z"/><circle cx="150" cy="289.17857142857144" r="33" fill="#FACC15" stroke="#0B3D2E" stroke-width="7"/><path fill="#14532D" fill-rule="evenodd" d="M440,380 L552,75 L662,75 L754,380 L656,380 L641,326 L556,326 L540,380 Z M577,262 L600,165 L624,262 Z"/><path fill="#14532D" d="M708,75 L812,75 L858,158 L904,75 L1004,75 L906,250 L906,380 L806,380 L806,250 Z"/><path fill="#14532D" d="M1022,75 L1122,75 L1122,306 L1250,306 L1250,380 L1022,380 Z"/></svg><em>@raylcharts</em></a>
+<button class="mbtn" aria-label="القايمة" onclick="document.querySelector('nav.menu').classList.toggle('open');this.classList.toggle('x')">☰ الأقسام</button><span class="tagline">اتعلم · افهم · استثمر • #بورصة_بجد</span></div><nav class="menu"><a href="/">🏠 الرئيسية</a><a href="/news">📣 الأخبار</a><a href="/market">📊 السوق اليوم</a><a href="/indices">📈 المؤشرات</a><a href="/trades">🔢 تعاملات اليوم</a><a href="/stocks" class=on>📚 الأسهم</a><a href="/reports">🔎 تقارير الأسهم</a><a href="/articles">📝 مقالات</a><a href="/bigmoney">🐋 حركة الكبار</a><a href="/results">💰 نتايج الشركات</a><a href="/ipo">🎟️ الاكتتابات</a><a href="/videos">🎬 فيديوهات</a><a href="/academy">🎓 أكاديمية رايل</a><a href="/books">📚 معلومة من كتاب</a><a href="/glossary">📖 قاموس البورصة</a></nav></div></header>
+<main><div id="alertbox" style="display:none"></div><script>(function(){var B=document.getElementById('alertbox');function gx(){try{return JSON.parse(localStorage.getItem('rayl_ax')||'[]')}catch(e){return[]}}function sx(v){try{localStorage.setItem('rayl_ax',JSON.stringify(v.slice(-60)))}catch(e){}}function E(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(){fetch('/api/alerts',{cache:'no-store'}).then(function(r){return r.json()}).then(function(L){var x=gx();L=L.filter(function(a){return x.indexOf(a.id)<0});var more=L.length-3;if(!window.__all)L=L.slice(0,3);if(window.__pin)L=L.filter(function(a){return a.id!==window.__pin});if(!L.length){if(!window.__pin)B.style.display='none';return}var pin=window.__pin?B.querySelector('.al[data-id="'+window.__pin+'"]'):null;B.innerHTML=(pin?pin.outerHTML:'')+L.map(function(a){return '<div class="al" data-id="'+E(a.id)+'"><b class="ax" title="قفل">✕</b><div class="ah">⚠️ تنبيه هام • '+E(a.kind)+'</div><div class="ac"><b>'+E(a.company)+'</b>'+(a.sym?' <span class="tk">'+E(a.sym)+'</span>':'')+(a.time?' <small>🕒 '+E(a.time)+'</small>':'')+'</div><div class="at">'+E(a.text)+'</div></div>'}).join('')+(more>0&&!window.__all?'<button class="amore">👇 عرض كل التنبيهات ('+(more+3)+')</button>':'')+(L.length>1?'<button class="aclr">✕ قفل الكل</button>':'');B.style.display='block'}).catch(function(){})}
+try{var hm=location.hash.match(/alert=([^&]+)/);if(hm){var it=JSON.parse(decodeURIComponent(hm[1]));var x0=gx().filter(function(v){return v!==it.id});sx(x0);B.innerHTML='<div class="al" data-id="'+E(it.id)+'"><b class="ax" title="قفل">✕</b><div class="ah">⚠️ تنبيه هام • '+E(it.kind)+'</div><div class="ac"><b>'+E(it.company)+'</b>'+(it.sym?' <span class="tk">'+E(it.sym)+'</span>':'')+(it.time?' <small>🕒 '+E(it.time)+'</small>':'')+'</div><div class="at">'+E(it.text)+'</div></div>';B.style.display='block';window.__pin=it.id;scrollTo(0,0)}}catch(e){}
+B.addEventListener('click',function(e){if(e.target.classList.contains('amore')){window.__all=1;load();return}if(e.target.classList.contains('aclr')){var xx=gx();[].forEach.call(B.querySelectorAll('.al'),function(d){xx.push(d.getAttribute('data-id'))});sx(xx);B.innerHTML='';B.style.display='none';return}if(!e.target.classList.contains('ax'))return;var d=e.target.parentNode,x=gx();x.push(d.getAttribute('data-id'));sx(x);d.remove();if(!B.querySelector('.al'))B.style.display='none'});load();setInterval(load,60000)})();</script><div class="wrap"><div class="backbar"><a href="/">🏠 الرئيسية</a></div>
+<h1 class="pt"><span class="hl">🔎 فلتر رايل</span></h1>
+<p class="sub">اكتب رمز أي سهم أو اسمه، وشوف هو عدّى أنهي خطوة من <b>الـ8 خطوات</b> بتوع فيديو «إزاي تختار سهم». <span id="fdate"></span></p>
+<div class="fbox"><input class="search" id="fq" list="fnames" placeholder="🔍 مثلًا SWDY أو السويدي" autocomplete="off"><button id="fgo">افحص</button><datalist id="fnames"></datalist></div>
+<div id="ftier" class="ftier"></div>
+<div id="fout"></div>
+<section class="card"><h2>🧭 الخطوات الـ8</h2><ol class="fst">
+<li>فوق متوسط 200</li><li>فوق متوسط 100</li><li>فوق متوسط 50</li><li>قريب من متوسط 20 (من −3% لـ +3%)</li><li>سيولة 2 مليون جنيه في اليوم أو أكتر</li><li>نتايج الشركة كويسة (من موقع البورصة)</li><li>الكبار شاريين أكتر ما بايعين في آخر أسبوعين</li><li>مفيش مشكلة في الإفصاحات</li></ol>
+<p>⚠️ الفلتر مش للمضاربة — ده لأسهم ممكن الاحتفاظ بيها من أيام لأسابيع. وإقفال تحت متوسط 50 يعني السهم خرج من الفلتر.</p>
+<p><b>الباقات:</b> مجاني سهمين في الأسبوع • <b>رايل برو</b> 5 أسهم في اليوم • <b>رايل ماكس</b> كل الأسهم + قايمة الأسهم اللي عدّت الفلتر في السوق كله.</p>
+<div class="flog"><input id="fcode" placeholder="كود الاشتراك RAYL-XXXX-XXXX"><button id="flogin">دخول المشتركين</button> <a href="https://t.me/RaylChartsBot?start=filter">💰 اشترك</a></div>
+<p class="disc">📚 المحتوى تعليمي مش توصية • القرار قرارك. المصادر: الإقفال الرسمي للبورصة المصرية، نتايج وإفصاحات الشركات، وكشوف الكبار من ثاندر.</p></section>
+<section class="card" id="fmax" style="display:none"><h2>✅ الأسهم اللي عدّت الـ8 خطوات</h2><div id="flist"></div></section>
+</div>
+<style>
+.fbox{display:flex;gap:10px;margin:8px 0}.fbox .search{flex:1;margin:0}.fbox button,.flog button{background:#15803D;color:#fff;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:20px;padding:8px 22px;cursor:pointer}
+.ftier{font-weight:700;margin:6px 0 12px;color:#14532D}
+.fres h2{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.fres .big{font-size:28px;font-weight:800}
+.frow{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px solid #14532d22;font-size:19px}.frow b{min-width:1.6em}.frow small{display:block;color:#4B6B58;font-weight:600}
+.fbad{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:800;color:#fff}.fsc li{margin:6px 0;font-weight:700}
+.flog{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}.flog input{flex:1;min-width:220px;font:inherit;font-size:19px;padding:8px 12px;border:2px solid #14532d55;border-radius:12px}
+.fst li{margin:4px 0;font-weight:700}.disc{font-size:16px;color:#4B6B58}
+#fchart svg{width:100%;height:auto;background:#fff;border-radius:14px}
+.fmany a{display:inline-block;margin:4px;padding:6px 12px;border:2px solid #15803D;border-radius:999px;cursor:pointer;font-weight:700}
+</style>
+<script>(function(){
+var $=function(i){return document.getElementById(i)},F=function(v){return v==null?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
+function dev(){try{var d=localStorage.getItem('ra_dev');if(!d){d=Array.from(crypto.getRandomValues(new Uint8Array(12))).map(function(b){return b.toString(16).padStart(2,'0')}).join('');localStorage.setItem('ra_dev',d)}return d}catch(e){return 'x'+Date.now()+'abcdefghij'}}
+var TN={free:'مجاني — سهمين في الأسبوع',pro:'رايل برو — 5 أسهم في اليوم',max:'رايل ماكس — كل الأسهم'};
+function meta(){fetch('/api/flt?meta=1',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(m){
+ $('fdate').textContent='آخر تحديث: إقفال '+(m.date||'—')+' • '+m.n+' سهم';
+ $('fnames').innerHTML=(m.names||[]).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');
+ $('ftier').textContent='باقتك: '+TN[m.tier]+(m.name?' • أهلًا '+m.name:'')+' • النهارده '+m.passN+' أسهم عدّوا الفلتر كله';
+ if(m.tier==='max')loadList();})}
+function chart(x){var c=x.cl||[];if(c.length<5)return '';var W=900,H=320,P=34;var lo=Math.min.apply(0,c.concat([x.s2||x.s1||Infinity].filter(isFinite))),hi=Math.max.apply(0,c.concat([x.r2||x.r1||-Infinity].filter(isFinite)));var pad=(hi-lo)*0.06;lo-=pad;hi+=pad;
+ var X=function(i){return P+(W-2*P)*i/(c.length-1)},Y=function(v){return H-P-(H-2*P)*(v-lo)/(hi-lo)};
+ var ma=function(n){var o=[];for(var i=0;i<c.length;i++){if(i<n-1)continue;var s=0;for(var k=i-n+1;k<=i;k++)s+=c[k];o.push([X(i),Y(s/n)])}return o.map(function(p,i){return (i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}).join('')};
+ var line=c.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('');
+ var hl=function(v,col,t){if(!v||v<lo||v>hi)return '';return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+col+'" stroke-dasharray="6 5" stroke-width="2"/><text x="'+(W-P-4)+'" y="'+(Y(v)-5)+'" text-anchor="end" font-size="15" font-weight="800" fill="'+col+'">'+t+' '+F(v)+'</text>'};
+ return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><path d="'+line+'" fill="none" stroke="#14532D" stroke-width="2.6"/><path d="'+ma(20)+'" fill="none" stroke="#CA8A04" stroke-width="2"/><path d="'+ma(50)+'" fill="none" stroke="#2563EB" stroke-width="2"/>'+hl(x.r1,'#B91C1C','مقاومة')+hl(x.r2,'#B91C1C','مقاومة')+hl(x.s1,'#15803D','دعم')+hl(x.s2,'#15803D','دعم')+'<text x="'+P+'" y="22" font-size="15" font-weight="800" fill="#14532D">السعر — <tspan fill="#CA8A04">متوسط 20</tspan> — <tspan fill="#2563EB">متوسط 50</tspan> (آخر '+c.length+' جلسة)</text></svg>'}
+function show(x){var col=x.ok==8?'#15803D':x.ok>=6?'#CA8A04':'#B91C1C';
+ var h='<section class="card fres"><h2><span>'+x.n+' <small>'+x.sym+'</small></span><span class="fbad" style="background:'+col+'">'+x.ok+' من 8</span></h2>';
+ h+='<p class="big">قفل '+F(x.c)+' <span style="color:'+(x.ch>=0?'#15803D':'#B91C1C')+'">('+(x.ch>0?'+':'')+Number(x.ch).toFixed(2)+'%)</span> <small style="font-size:16px">إقفال '+x.date+'</small></p>';
+ h+=(x.st||[]).map(function(s,i){return '<div class="frow"><b>'+(s[1]?'✅':'❌')+'</b><div>'+(i+1)+'. '+s[0]+'<small>'+s[2]+'</small></div></div>'}).join('');
+ h+='<div id="fchart" style="margin:12px 0">'+chart(x)+'</div>';
+ h+='<h3>📏 السيناريو</h3><ul class="fsc">'+(x.sc||[]).map(function(s){return '<li>'+s+'</li>'}).join('')+'</ul>';
+ h+='<p>'+(x.ok==8?'✅ السهم عدّى الـ8 خطوات النهارده.':'السهم عدّى '+x.ok+' من 8 — الخطوات اللي عليها ❌ هي اللي ناقصة.')+' ⚠️ للاحتفاظ من أيام لأسابيع مش للمضاربة.</p>';
+ h+='<p class="disc">'+(x.left!=='∞'?'فاضل لك '+x.left+' في باقتك • ':'')+'📚 المحتوى تعليمي مش توصية.</p></section>';
+ $('fout').innerHTML=h;}
+function go(v){v=(v||$('fq').value).trim();if(!v)return;$('fout').innerHTML='<p>⏳ بنفحص…</p>';
+ fetch('/api/flt?s='+encodeURIComponent(v),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(x){
+  if(x.ok)return show(x);
+  if(x.many){$('fout').innerHTML='<div class="card fmany"><p>تقصد أنهي سهم؟</p>'+x.many.map(function(m){return '<a data-s="'+m[0]+'">'+m[1]+' '+m[0]+'</a>'}).join('')+'</div>';return}
+  $('fout').innerHTML='<div class="card"><p>'+(x.msg||'حصل خطأ')+'</p>'+(x.limit?'<p><a href="https://t.me/RaylChartsBot?start=filter">💰 الاشتراك</a></p>':'')+'</div>'})}
+function loadList(){fetch('/api/flt?list=1',{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(x){if(!x.ok)return;$('fmax').style.display='';
+ $('flist').innerHTML='<p>'+x.pass.length+' أسهم عدّوا الفلتر كله (إقفال '+x.date+'):</p>'+x.all.filter(function(a){return a.ok>=7}).map(function(a){return '<div class="frow"><b>'+(a.ok==8?'✅':'🟡')+'</b><div><a data-s="'+a.sym+'" style="cursor:pointer"><b>'+a.n+'</b> '+a.sym+'</a> — '+a.ok+' من 8 • قفل '+F(a.c)+'</div></div>'}).join('')})}
+document.addEventListener('click',function(e){var a=e.target.closest('[data-s]');if(a){$('fq').value=a.getAttribute('data-s');go();scrollTo(0,0)}});
+$('fgo').onclick=function(){go()};$('fq').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+$('flogin').onclick=function(){var c=$('fcode').value.trim();if(!c)return;fetch('/api/ac/login',{method:'POST',credentials:'same-origin',headers:{'content-type':'application/json'},body:JSON.stringify({code:c,dev:dev(),ua:navigator.userAgent})}).then(function(r){return r.json()}).then(function(x){alertBox(x.ok?'✅ اتسجلت':'❌ '+(x.msg||'الكود مش صحيح'));meta()})};
+function alertBox(t){$('ftier').textContent=t}
+var p=new URLSearchParams(location.search).get('s');meta();if(p){$('fq').value=p;go(p)}
+})();</script>
+<footer><div class="wrap">تابعونا على صفحاتنا عشان تعرفوا التحليلات والأخبار وتعاملات الكبار والجديد اللي بنقدمه
+<div class="links"><a href="https://www.facebook.com/profile.php?id=61594984812079">f فيسبوك RAYL</a><a href="https://x.com/raylcharts">X @raylcharts</a><a href="https://www.tiktok.com/@raylcharts">تيك توك @raylcharts</a><a href="https://whatsapp.com/channel/0029Vb9RmZQI1rccSaz0pF3t">قناة الواتساب</a><a href="mailto:info@raylcharts.com">info@raylcharts.com</a></div>
+<button id="pushbtn" class="pushbtn" style="display:none">🔔 فعّل الإشعارات: أول ما ننزل حاجة جديدة توصلك</button><br><small>RAYL محتوى تعليمي ومعلومات من مصادر رسمية • #بورصة_بجد</small></div></footer><div id="instbar" style="display:none;position:fixed;bottom:12px;left:12px;right:12px;z-index:90;background:#14532D;color:#fff;border-radius:16px;padding:10px 14px;align-items:center;gap:10px;font-weight:700;box-shadow:0 4px 16px #0004"><img src="icon-192.png" style="width:40px;height:40px;border-radius:10px"><span style="flex:1">نزّل تطبيق RAYL على موبايلك</span><button id="instbtn" style="font:inherit;font-weight:800;background:#FDE047;color:#14532D;border:0;border-radius:12px;padding:6px 14px">تنزيل</button><button id="instx" style="font:inherit;background:none;color:#fff;border:0;font-size:20px">✕</button></div>
+<script src="push.js?v=1793798687" defer></script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}
+(function(){var dp,b=document.getElementById('instbar'),ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;var no=false;try{no=localStorage.getItem('rayl_inst_x')}catch(e){}
+if(sa||no)return;var sp=b.querySelector('span'),bt=document.getElementById('instbtn');
+if(ios){sp.textContent='📲 حط RAYL على شاشتك: من Safari دوس زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية»';bt.style.display='none';b.style.display='flex'}
+else{sp.textContent='📲 حط RAYL على شاشتك: من Google Chrome دوس ⋮ ← «إضافة إلى الشاشة الرئيسية» ← اختار «إنشاء اختصار»';bt.textContent='إزاي؟';b.style.display='flex';
+bt.onclick=function(){alert('1) افتح raylcharts.com من تطبيق Google Chrome   2) دوس النقط التلاتة ⋮ فوق   3) اختار «إضافة إلى الشاشة الرئيسية»   4) لو سألك اختار «إنشاء اختصار» مش تثبيت — كده أيقونة رايل هتبقى على شاشتك والإشعارات شغالة 👌')}}
+document.getElementById('instx').onclick=function(){b.style.display='none';try{localStorage.setItem('rayl_inst_x','1')}catch(e){}};})();</script><div id="lb"><b title="قفل">✕</b><i class="pv">›</i><img alt=""><i class="nx">‹</i></div>
+<script>(function(){var lb=document.getElementById('lb'),im=lb.querySelector('img'),L=[],k=0;
+function show(){im.src=L[k].src||L[k].href}
+document.addEventListener('click',function(e){var a=e.target.closest('.imgs img');if(!a)return;e.preventDefault();var g=a.closest('.imgs');L=[].slice.call(g.querySelectorAll('img'));k=L.indexOf(a);show();lb.classList.add('on')});
+lb.addEventListener('click',function(e){if(e.target.classList.contains('nx')){k=(k+1)%L.length;show()}else if(e.target.classList.contains('pv')){k=(k-1+L.length)%L.length;show()}else if(e.target!==im){lb.classList.remove('on')}});
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key=='Escape')lb.classList.remove('on');if(e.key=='ArrowLeft'){k=(k+1)%L.length;show()}if(e.key=='ArrowRight'){k=(k-1+L.length)%L.length;show()}})})();</script></body></html>

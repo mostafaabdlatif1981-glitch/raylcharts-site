@@ -20,7 +20,7 @@ export async function onRequestPost({ request, env }) {
     out.sort((a, b) => (b.created || '').localeCompare(a.created || ''));
     return json({ ok: true, users: out });
   }
-  if (['disable', 'enable', 'reset', 'delete', 'setmax'].includes(op)) {
+  if (['disable', 'enable', 'reset', 'delete', 'setmax', 'settier'].includes(op)) {
     const code = String(b.code || '').toUpperCase();
     const u = await getUser(env, code);
     if (!u) return json({ ok: false, msg: 'not found' }, 404);
@@ -29,6 +29,7 @@ export async function onRequestPost({ request, env }) {
     if (op === 'enable') u.active = true;
     if (op === 'reset') u.devices = [];
     if (op === 'setmax') u.max = Math.min(5, Math.max(1, +b.max || 2));
+    if (op === 'settier') u.tier = ['pro', 'max'].includes(b.tier) ? b.tier : '';
     await putUser(env, code, u);
     return json({ ok: true, user: u });
   }
