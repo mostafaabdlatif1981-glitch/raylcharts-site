@@ -52,7 +52,7 @@ function chart(x){var c=x.cl||[];if(c.length<5)return '';var W=900,H=320,P=34;va
  var line=c.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join('');
  var hl=function(v,col,t){if(!v||v<lo||v>hi)return '';return '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+col+'" stroke-dasharray="6 5" stroke-width="2"/><text x="'+(W-P-4)+'" y="'+(Y(v)-5)+'" text-anchor="end" font-size="15" font-weight="800" fill="'+col+'">'+t+' '+F(v)+'</text>'};
  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" font-family="inherit"><path d="'+line+'" fill="none" stroke="#14532D" stroke-width="2.6"/><path d="'+ma(20)+'" fill="none" stroke="#CA8A04" stroke-width="2"/><path d="'+ma(50)+'" fill="none" stroke="#2563EB" stroke-width="2"/>'+hl(x.r1,'#B91C1C','مقاومة')+hl(x.r2,'#B91C1C','مقاومة')+hl(x.s1,'#15803D','دعم')+hl(x.s2,'#15803D','دعم')+'<text x="'+P+'" y="22" font-size="15" font-weight="800" fill="#14532D">السعر — <tspan fill="#CA8A04">متوسط 20</tspan> — <tspan fill="#2563EB">متوسط 50</tspan> (آخر '+c.length+' جلسة)</text></svg>'}
-function show(x){var col=x.ok==8?'#15803D':x.ok>=6?'#CA8A04':'#B91C1C';
+function show(x){x.ok=x.cnt;var col=x.ok==8?'#15803D':x.ok>=6?'#CA8A04':'#B91C1C';
  var h='<section class="card fres"><h2><span>'+x.n+' <small>'+x.sym+'</small></span><span class="fbad" style="background:'+col+'">'+x.ok+' من 8</span></h2>';
  h+='<p class="big">قفل '+F(x.c)+' <span style="color:'+(x.ch>=0?'#15803D':'#B91C1C')+'">('+(x.ch>0?'+':'')+Number(x.ch).toFixed(2)+'%)</span> <small style="font-size:16px">إقفال '+x.date+'</small></p>';
  h+=(x.st||[]).map(function(s,i){return '<div class="frow"><b>'+(s[1]?'✅':'❌')+'</b><div>'+(i+1)+'. '+s[0]+'<small>'+s[2]+'</small></div></div>'}).join('');

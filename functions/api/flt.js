@@ -47,5 +47,5 @@ export async function onRequestGet({ request, env }) {
   else if (tier === 'pro') qo = await useQuota(env, `fltq_p_${s.code}_${dayKey()}`, sym, PRO_DAY, 2 * 86400);
   if (!qo.ok) return json({ ok: false, tier, limit: true, used: qo.used, msg: tier === 'free' ? `خلصت حدك المجاني (${FREE_WEEK} أسهم في الأسبوع). اشترك في رايل برو عشان تاخد ${PRO_DAY} أسهم في اليوم.` : `خلصت حدك النهارده (${PRO_DAY} أسهم). رايل ماكس بيفتح كل الأسهم.` }, 429, hdr);
   const x = D.s[sym];
-  return json({ ok: true, date: D.date, tier, left: qo.left, sym, ...x, sc: scen(x) }, 200, hdr);
+  return json({ ...x, cnt: x.ok, ok: true, date: D.date, tier, left: qo.left, sym, sc: scen(x) }, 200, hdr);
 }
