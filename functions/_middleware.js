@@ -9,6 +9,10 @@ export async function onRequest(ctx) {
   if (/^\/(favicon|apple-touch-icon|icon-|maskable-|badge-|avatar)/.test(p)) return next();
   const dest = request.headers.get('sec-fetch-dest') || '';
   const isPdf = /\.pdf$/i.test(p);
+  // لينكات PDF القديمة لتقارير القطاعات وقائمة الدعوم: بدل ما تترفض، بتودّي على صفحة العرض الجديدة (5/12/2026)
+  const sec = isPdf && p.match(/^\/reports\/sectors\/([a-z]+)\//);
+  if (sec) return Response.redirect(url.origin + '/sector?s=' + sec[1], 302);
+  if (isPdf && /^\/reports\/sr\d+\//.test(p)) return Response.redirect(url.origin + '/levels', 302);
   if (isPdf || dest === 'document' || dest === 'iframe' || dest === 'embed' || dest === 'object') {
     // بدون sec-fetch (بوتات المعاينة والأدوات بتاعتنا) بيعدّي، ما عدا PDF من متصفح
     if (!isPdf && !dest) return next();
