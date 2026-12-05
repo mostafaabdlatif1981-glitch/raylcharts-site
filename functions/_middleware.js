@@ -13,6 +13,8 @@ export async function onRequest(ctx) {
   const sec = isPdf && p.match(/^\/reports\/sectors\/([a-z]+)\//);
   if (sec) return Response.redirect(url.origin + '/sector?s=' + sec[1], 302);
   if (isPdf && /^\/reports\/sr\d+\//.test(p)) return Response.redirect(url.origin + '/levels', 302);
+  // باقي ملفات PDF (تقارير، كشوف، نشرات): بتتعرض صور جوه صفحة /view بدل المنع (5/12/2026)
+  if (isPdf && !/^\/courses\//.test(p)) return Response.redirect(url.origin + '/view?f=' + encodeURIComponent(p), 302);
   if (isPdf || dest === 'document' || dest === 'iframe' || dest === 'embed' || dest === 'object') {
     // بدون sec-fetch (بوتات المعاينة والأدوات بتاعتنا) بيعدّي، ما عدا PDF من متصفح
     if (!isPdf && !dest) return next();
