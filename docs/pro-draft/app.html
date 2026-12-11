@@ -58,6 +58,8 @@ ul.t{margin:0;padding-right:20px;line-height:1.9}ul.t li{margin:2px 0}
 .ck{display:flex;flex-wrap:wrap;gap:6px}.ck label{flex-direction:row;align-items:center;gap:6px;background:#eef3ef;border-radius:10px;padding:6px 10px;font-size:15px}
 .back{font:inherit;font-weight:800;background:none;border:0;color:var(--g2);font-size:18px;cursor:pointer;padding:0 0 8px}
 @media(min-width:900px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:0}}
+.lvsum{background:#f0fdf4;border-radius:10px;padding:10px 12px;font-weight:700}.lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.lvc{border:1px solid #d7e6da;border-radius:12px;padding:10px 12px;background:#fff}.lvc.s{border-right:5px solid #16a34a}.lvc.r{border-right:5px solid #dc2626}.lvh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.lvb{color:#fff;border-radius:20px;padding:2px 10px;font-size:.9em}.lvc ul{margin:6px 0;padding-right:18px}.lvc li{margin:3px 0}.lva{background:#fffbeb;border-radius:8px;padding:8px;margin:6px 0 0;font-weight:700}
+.ctip{position:absolute;z-index:5;display:none;background:rgba(255,255,255,.96);border:1px solid #cfe0d3;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6;box-shadow:0 2px 10px #0002;pointer-events:none;max-width:240px}.ctip hr{border:0;border-top:1px solid #e2ece4;margin:4px 0}
 </style></head><body>
 <header><div class="brand"><span>📈 رايل برو شارت</span><small>مسودة للمراجعة</small></div>
 <nav id="nav"><button data-v="idx" class="on">المؤشرات</button><button data-v="stk">الأسهم</button><button data-v="flt">🔎 فلتر متقدم</button><button data-v="map">خريطة السوق</button><button data-v="wl">⭐ قايمتي</button><button data-v="cmp">قارن سهمين</button><button data-v="tools">🧮 أدوات</button></nav></header>
@@ -103,6 +105,55 @@ function overlay(B,c,LV,intr){var m={},ab=0;[20,50,100,200].forEach(function(n){
  if(LV.UPc&&LV.UP)L.push('لو قفل فوق '+N(LV.UPc)+' ⬅️ 🎯 '+N(LV.UP));
  if(LV.DNc&&LV.DN)L.push('لو قفل تحت '+N(LV.DNc)+' ⬅️ '+N(LV.DN));
  return '<ul class="t">'+L.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><p class="disc">الدعوم والمقاومات من '+(LV.src||'')+'. المحتوى تعليمي مش توصية.</p>'}
+// ---------- تاريخ الدعوم والمقاومات ----------
+function cnt(n,w){var M={'مرة':['مرة واحدة','مرتين','مرات'],'يوم':['يوم واحد','يومين','أيام']}[w];return n===1?M[0]:n===2?M[1]:n<=10?n+' '+M[2]:n+' '+w}
+function dts(t){var d=new Date(t*1000).toISOString();return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4)}
+function lvHist(B,z,kind){var n=B.length,from=Math.max(0,n-504),lo=z[0],hi=z[1],T=[],K=[],lastT=-99,st=null,i,j;
+ for(i=from;i<n;i++){var b=B[i],cl=b[4];
+  if(kind==='S'){if(st===null)st=cl>=lo*0.99?'a':'b';
+   if(st==='a'){if(cl<lo*0.99){st='b';var rec=null;for(j=i+1;j<Math.min(n,i+6);j++)if(B[j][4]>=lo){rec=j-i;break}K.push({t:b[0],x:rec,i:i})}
+    else if(b[3]<=hi*1.005){if(i-lastT>=5)T.push(b[0]);lastT=i}}
+   else if(cl>=lo)st='a'}
+  else{if(st===null)st=cl<=hi*1.01?'b':'a';
+   if(st==='b'){if(cl>hi*1.01){st='a';var fl=null;for(j=i+1;j<Math.min(n,i+11);j++)if(B[j][4]<lo){fl=j-i;break}K.push({t:b[0],x:fl,i:i})}
+    else if(b[2]>=lo*0.995){if(i-lastT>=5)T.push(b[0]);lastT=i}}
+   else if(cl<=hi)st='b'}}
+ var now=B[n-1][0],y1=now-365*86400,m6=now-182*86400;
+ var real=K.filter(function(k){return k.x==null}),fake=K.length-real.length;
+ var r12=real.filter(function(k){return k.t>=y1}).length,r6=real.filter(function(k){return k.t>=m6}).length,k12=K.filter(function(k){return k.t>=y1}).length,k6=K.filter(function(k){return k.t>=m6}).length;
+ var w12=r12+(k12-r12)*0.5,w6=r6+(k6-r6)*0.5,s;if(T.length<=1&&!K.length)s=1;else if(T.length>=3&&!K.length)s=3;else if(T.length>=3&&!r12&&k12<=2)s=2;else if(r6>=2||r12>=3)s=0;else s=1;
+ return{t:T.length,k:K,real:real.length,fake:fake,k12:k12,k6:k6,r12:r12,s:s,last:K[K.length-1]||null,yrs:Math.min(2,(n-from)/250)}}
+var SLBL=['⚠️ ضعيف','🟡 متوسط','💪 قوي','💪💪 قوي جدًا'],SCLR=['#b91c1c','#a16207','#15803d','#166534'];
+function lvInfo(B,LV,c){var R=[];[['S1','دعم 1','S'],['S2','دعم 2','S'],['R1','مقاومة 1','R'],['R2','مقاومة 2','R']].forEach(function(x){var z=LV[x[0]];if(!z)return;
+  var h=lvHist(B,z,x[2]),d=x[2]==='S'?(c-z[1])/c*100:(z[0]-c)/c*100,ins=c>=z[0]&&c<=z[1];R.push({k:x[0],nm:x[1],kind:x[2],z:z,h:h,d:ins?0:d,ins:ins})});return R}
+function lvSent(L,c,per){var h=L.h,z=L.z,S=L.kind==='S',P=[],rng=N(z[0])+(Math.abs(z[1]-z[0])>0.0001?' – '+N(z[1]):'');
+ P.push(L.ins?'السعر دلوقتي <b>جوه</b> المنطقة دي.':'السعر '+(S?'فوقها':'تحتها')+' بـ <b>'+Pn(L.d,1)+'</b>.');
+ P.push(h.t?(S?'السهم نزل لحد المنطقة دي وارتد منها <b>'+cnt(h.t,'مرة')+'</b> '+per+'.':'السهم طلع لحد المنطقة دي ورجع منها <b>'+cnt(h.t,'مرة')+'</b> '+per+'.'):'السهم ما وصلهاش قبل كده '+per+' — لسه ما اتختبرتش.');
+ if(!h.k.length)P.push(S?'✅ <b>ما كسرهاش ولا مرة</b> '+per+'.':'🧱 <b>ما اخترقهاش ولا مرة</b> '+per+' — مقاومة صعبة.');
+ else{var l=h.last;
+  if(S){P.push('كسرها <b>'+cnt(h.k.length,'مرة')+'</b> '+per+(per.indexOf('سنتين')<0?'':h.k6===h.k.length?(h.k.length===1?' (في آخر 6 شهور)':' (كلهم في آخر 6 شهور)'):h.k12===h.k.length?(h.k.length===1?' (في آخر سنة)':' (كلهم في آخر سنة، منهم '+h.k6+' في آخر 6 شهور)'):' (منهم '+h.k12+' في آخر سنة و'+h.k6+' في آخر 6 شهور)')+'.');
+   if(h.fake)P.push((h.k.length===1?'المرة دي':h.fake===h.k.length?'كل المرات دي':cnt(h.fake,'مرة')+' منهم')+' كانت <b>كسر وهمي</b>: نزل تحتها ورجع فوقها خلال أيام.');
+   P.push('آخر كسر يوم <b>'+dts(l.t)+'</b>'+(l.x!=null?' ورجع فوقها بعد '+cnt(l.x,'يوم')+'.':' وفضل تحتها فترة.'))}
+  else{P.push('اخترقها <b>'+cnt(h.k.length,'مرة')+'</b> '+per+'.');
+   if(h.fake)P.push('⚠️ '+(h.k.length===1?'المرة دي':h.fake===h.k.length?'كل المرات دي':cnt(h.fake,'مرة')+' منهم')+' <b>رجع نزل تحتها تاني</b> خلال أيام (اختراق ما كملش).');
+   P.push('آخر اختراق يوم <b>'+dts(l.t)+'</b>'+(l.x!=null?' ورجع نزل تحتها بعد '+cnt(l.x,'يوم')+'.':' وفضل فوقها فترة.'))}}
+ var a='';
+ if(S){if(h.s>=2&&L.d<=3)a='🟢 دعم قوي والسعر قريب منه. ده مكان مهم تراقب فيه رد فعل السهم: طول ما بيقفل فوق '+N(z[0])+' الصورة كويسة، ولو قفل تحته يبقى تحذير.';
+  else if(h.s===0)a='⚠️ دعم ضعيف — اتكسر قبل كده أكتر من مرة، فما تعتمدش عليه لوحده.';
+  else if(h.s>=2)a='دعم قوي، بس السعر لسه بعيد عنه بـ '+Pn(L.d,1)+'.';
+  else if(L.d<=3)a='دعم متوسط وقريب: السهم ارتد منه قبل كده بس كسره كمان، فراقب الإقفال فوق '+N(z[0])+'.'}
+ else{if(h.s>=2&&L.d<=4)a='⚠️ خلي بالك: مقاومة قوية والسهم على بعد '+Pn(L.d,1)+' بس منها. استنى لحد ما السهم يتخطاها ويقفل فوق '+N(z[1])+' الأول، قبل ما تاخد أي خطوة.';
+  else if(h.fake)a='السهم حاول يعديها قبل كده ورجع نزل تحتها — فالعبرة بالإقفال فوقها كذا يوم، مش مجرد لمسة.';
+  else if(h.s===0)a='مقاومة ضعيفة — السهم عداها قبل كده كذا مرة.';
+  else if(L.d<=4)a='مقاومة قريبة ('+Pn(L.d,1)+') — الإقفال فوق '+N(z[1])+' هو اللي يأكد الطلوع.'}
+ return {rng:rng,P:P,a:a}}
+function lvDetail(I,c,per){if(!I.length)return '';
+ var s1=I.filter(function(x){return x.k==='S1'})[0],r1=I.filter(function(x){return x.k==='R1'})[0],sum=[];
+ if(s1)sum.push('أقرب دعم <b>'+N(s1.z[0])+'</b> ('+SLBL[s1.h.s]+') وتحت السعر بـ '+Pn(s1.d,1));
+ if(r1)sum.push('أقرب مقاومة <b>'+N(r1.z[0])+'</b> ('+SLBL[r1.h.s]+') وفوق السعر بـ '+Pn(r1.d,1));
+ var h='<h3>🧱 الدعوم والمقاومات بالتفصيل</h3>'+(sum.length?'<p class="lvsum">الخلاصة: '+sum.join('، و')+'.</p>':'')+'<div class="lvg">';
+ I.forEach(function(L){var t=lvSent(L,c,per);h+='<div class="lvc '+(L.kind==='S'?'s':'r')+'"><div class="lvh"><b>'+(L.kind==='S'?'🟢 ':'🔴 ')+L.nm+': '+t.rng+'</b><span class="lvb" style="background:'+SCLR[L.h.s]+'">'+SLBL[L.h.s]+'</span></div><ul>'+t.P.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul>'+(t.a?'<p class="lva">'+t.a+'</p>':'')+'</div>'});
+ return h+'</div><p class="disc">«قوي» = السهم اختبره كذا مرة وما كسرهوش. «كسر» = إقفال يومي تحته بأكتر من 1%. «وهمي» = رجع فوقه خلال 5 جلسات. المحتوى تعليمي مش توصية.</p>'}
 var MAC={20:'#f59e0b',50:'#2563eb',100:'#9333ea',200:'#dc2626'};
 var TF=[['5','5 دقايق'],['60','ساعة'],['D','يومي'],['W','أسبوعي'],['M','شهري'],['Y','سنوي']];
 // ---------- الشارت ----------
@@ -133,21 +184,42 @@ function chartBox(o,isStock){
    lg.push('<span><b style="background:'+MAC[n]+'"></b>متوسط '+n+': '+N(d[d.length-1].value)+'</span>')});
   if(st.bb){var bb=boll(B,20);var u=ch.addLineSeries({color:'#64748b',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false}),l=ch.addLineSeries({color:'#64748b',lineWidth:1,lineStyle:2,priceLineVisible:false,lastValueVisible:false});u.setData(bb.map(function(x){return{time:x.time,value:x.u}}));l.setData(bb.map(function(x){return{time:x.time,value:x.l}}))}
   if(st.vol){var v=ch.addHistogramSeries({priceScaleId:'v',priceFormat:{type:'volume'},lastValueVisible:false,priceLineVisible:false});ch.priceScale('v').applyOptions({scaleMargins:{top:0.82,bottom:0}});v.setData(B.map(function(b){return{time:b[0],value:b[5],color:b[4]>=b[1]?'#16a34a55':'#dc262655'}}))}
+  var PL=[];function PLx(op,pr){var l=main.createPriceLine(op);PL.push({l:l,op:op,p:pr==null?5:pr});return l}
   var PV=pivots(B,intr?8:(st.tf==='D'?8:4)),mk=[];var last=B[B.length-1],c=last[4];
   if(st.hl){var from=B[Math.max(0,B.length-260)][0];PV.h.filter(function(p){return p.t>=from}).slice(-6).forEach(function(p){mk.push({time:p.t,position:'aboveBar',color:'#b91c1c',shape:'arrowDown',text:'قمة '+f(p.v)})});PV.l.filter(function(p){return p.t>=from}).slice(-6).forEach(function(p){mk.push({time:p.t,position:'belowBar',color:'#15803d',shape:'arrowUp',text:'قاع '+f(p.v)})})}
   var LV=(isStock&&o.lv&&o.lv.S1)?{S1:o.lv.S1,S2:o.lv.S2,R1:o.lv.R1,R2:o.lv.R2,UP:o.lv.UP,UPc:o.lv.UPc,DN:o.lv.DN,DNc:o.lv.DNc,src:'تقرير رايل'}:autoLv(PV,c);
+  var HB=intr?B:o.D,per=intr?'في آخر '+B.length+' شمعة':'في آخر سنتين',LI=lvInfo(HB,LV,c),LIm={};LI.forEach(function(x){LIm[x.k]=x});
+  if(st.lv&&(st.tf==='D'||intr)){var vis=B[Math.max(0,B.length-260)][0];LI.forEach(function(L){L.h.k.forEach(function(k){if(k.t<vis)return;var S=L.kind==='S';
+    mk.push({time:k.t,position:S?'belowBar':'aboveBar',color:S?(k.x!=null?'#a16207':'#b91c1c'):(k.x!=null?'#a16207':'#15803d'),shape:'square',text:S?(k.x!=null?'كسر وهمي ':'كسر ')+L.nm:(k.x!=null?'اختراق فاشل ':'اختراق ')+L.nm})})})}
   if(st.lv){[['S1','دعم 1','#16a34a'],['S2','دعم 2','#16a34a'],['R1','مقاومة 1','#dc2626'],['R2','مقاومة 2','#dc2626']].forEach(function(x){var z=LV[x[0]];if(!z)return;
-    if(Math.abs(z[1]-z[0])/c>0.002){main.createPriceLine({price:z[1],color:x[2],lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''});main.createPriceLine({price:z[0],color:x[2],lineWidth:1,lineStyle:2,axisLabelVisible:true,title:x[1]+' '+f(z[0])+'–'+f(z[1])})}
-    else main.createPriceLine({price:z[0],color:x[2],lineWidth:2,lineStyle:2,title:x[1]})})}
-  if(st.tg){if(LV.UP)main.createPriceLine({price:LV.UP,color:'#ca8a04',lineWidth:2,lineStyle:0,title:'🎯 مستهدف طلوع'});if(LV.DN)main.createPriceLine({price:LV.DN,color:'#7c2d12',lineWidth:2,lineStyle:0,title:'🎯 مستهدف نزول'})}
+    if(Math.abs(z[1]-z[0])/c>0.002){PLx({price:z[1],color:x[2],lineWidth:1,lineStyle:2,axisLabelVisible:false,title:''},9);PLx({price:z[0],color:x[2],lineWidth:1,lineStyle:2,axisLabelVisible:true,title:x[1]+' '+f(z[0])+'–'+f(z[1])+(LIm[x[0]]?' '+SLBL[LIm[x[0]].h.s]:'')},x[0].slice(1)==='1'?1:3)}
+    else PLx({price:z[0],color:x[2],lineWidth:2,lineStyle:2,title:x[1]+(LIm[x[0]]?' '+SLBL[LIm[x[0]].h.s]:'')},x[0].slice(1)==='1'?1:3)})}
+  if(st.tg){if(LV.UP)PLx({price:LV.UP,color:'#ca8a04',lineWidth:2,lineStyle:0,title:'🎯 مستهدف طلوع'},2);if(LV.DN)PLx({price:LV.DN,color:'#7c2d12',lineWidth:2,lineStyle:0,title:'🎯 مستهدف نزول'},2)}
   if(isStock&&!intr){var map={};B.forEach(function(b){map[new Date(b[0]*1000).toISOString().slice(0,10)]=b[0]});
    function nearest(ds){if(st.tf==='D')return map[ds];var t=Date.parse(ds+'T12:00:00Z')/1000,best=null;B.forEach(function(b){if(b[0]<=t+86400)best=b[0]});return best}
    if(st.big)(o.big||[]).forEach(function(r){var net=r[1]-r[2],t=nearest(r[0]);if(!t||Math.abs(net)<1)return;mk.push({time:t,position:net>0?'belowBar':'aboveBar',color:net>0?'#0e7490':'#b45309',shape:net>0?'arrowUp':'arrowDown',text:'🐋 '+(net>0?'+':'')+f(net/1e6,1)+'م'})});
    if(st.dis)(o.dis||[]).forEach(function(r){var t=nearest(r[0]);if(t)mk.push({time:t,position:'aboveBar',color:'#6d28d9',shape:'circle',text:'📢'})})}
-  mk.sort(function(a,b){return a.time-b.time});main.setMarkers(mk);
+  mk.sort(function(a,b){return a.time-b.time});
+  // ترتيب الكتابة: نشيل الكلام اللي هيركب على بعض حسب الزوم، ويبان كامل لما تلمس الشمعة
+  var tsc=ch.timeScale(),rq=0;function tw(t){return (t||'').length*7.2+18}
+  function lay(){rq=0;var lastA=-1e9,lastB=-1e9,out=mk.map(function(m){var x=tsc.timeToCoordinate(m.time),n=Object.assign({},m);if(x==null)return n;var ab=m.position==='aboveBar',w=tw(m.text);
+    if(m.text){var prev=ab?lastA:lastB;if(x-prev<w){n.text=''}else{if(ab)lastA=x;else lastB=x}}return n});
+   main.setMarkers(out);
+   var ys=PL.map(function(o){return{o:o,y:main.priceToCoordinate(o.op.price)}}).filter(function(o){return o.y!=null}).sort(function(a,b){return a.o.p-b.o.p}),taken=[];
+   ys.forEach(function(o){if(!o.o.op.title&&!o.o.op.axisLabelVisible)return;var clash=taken.some(function(y){return Math.abs(y-o.y)<20});
+    o.o.l.applyOptions(clash?{title:'',axisLabelVisible:false}:{title:o.o.op.title,axisLabelVisible:o.o.op.axisLabelVisible!==false});if(!clash)taken.push(o.y)})}
+  function rl(){if(!rq)rq=requestAnimationFrame(lay)}
+  tsc.subscribeVisibleLogicalRangeChange(rl);
+  var tip=document.createElement('div');tip.className='ctip';el.style.position='relative';el.appendChild(tip);
+  var byT={};mk.forEach(function(m){(byT[m.time]=byT[m.time]||[]).push(m.text)});
+  ch.subscribeCrosshairMove(function(p){if(!p||!p.time||!p.point){tip.style.display='none';return}rl();
+   var bb=B.filter(function(b){return b[0]===p.time})[0],t=(byT[p.time]||[]).filter(Boolean);
+   tip.innerHTML='<b>'+(intr?new Date(p.time*1000).toISOString().replace('T',' ').slice(0,16):dts(p.time))+'</b>'+(bb?'<br>فتح '+N(bb[1])+' • أعلى '+N(bb[2])+'<br>أقل '+N(bb[3])+' • إقفال <b>'+N(bb[4])+'</b>':'')+(t.length?'<hr>'+t.map(esc).join('<br>'):'');
+   tip.style.display='block';var W=el.clientWidth;tip.style.left=(p.point.x>W/2?8:W-tip.offsetWidth-8)+'px';tip.style.top='8px'});
+  setTimeout(lay,30);
   ch.timeScale().setVisibleLogicalRange({from:Math.max(0,B.length-(st.tf==='D'?160:st.tf==='W'?120:st.tf==='5'||st.tf==='60'?150:B.length)),to:B.length+3});
   box.querySelector('.legend').innerHTML='<span>آخر سعر: '+N(last[4])+'</span>'+lg.join('');
-  box.querySelector('.ta').innerHTML='<h2 style="margin-top:14px">📊 التحليل الفني — فريم '+({'5':'5 دقايق','60':'الساعة','D':'اليومي','W':'الأسبوعي','M':'الشهري','Y':'السنوي'}[st.tf])+'</h2>'+overlay(B,c,LV,intr)+(o.extraTA||'');
+  box.querySelector('.ta').innerHTML='<h2 style="margin-top:14px">📊 التحليل الفني — فريم '+({'5':'5 دقايق','60':'الساعة','D':'اليومي','W':'الأسبوعي','M':'الشهري','Y':'السنوي'}[st.tf])+'</h2>'+overlay(B,c,LV,intr)+lvDetail(LI,c,per)+(o.extraTA||'');
   box.querySelector('.fn').textContent=intr?'شموع '+(st.tf==='5'?'5 دقايق':'الساعة')+' لآخر 500 شمعة • الوقت بتوقيت القاهرة':'المتوسطات محسوبة على شموع الفريم اللي إنت مختاره (في اليومي = أيام، في الأسبوعي = أسابيع)';
   function sub(sel,fn){var e=box.querySelector(sel);var c=LightweightCharts.createChart(e,Object.assign({autoSize:true},opt,{timeScale:{visible:false}}));c._el=e;charts.push(c);fn(c);ch.timeScale().subscribeVisibleLogicalRangeChange(function(r){if(r)c.timeScale().setVisibleLogicalRange(r)});return c}
   if(st.rsi)sub('.r',function(c){var s=c.addLineSeries({color:'#7c3aed',lineWidth:2});var d=rsi(B);var pad=B.length-d.length;s.setData(d);s.createPriceLine({price:70,color:'#dc2626',lineStyle:2,title:'70'});s.createPriceLine({price:30,color:'#16a34a',lineStyle:2,title:'30'})});
@@ -178,8 +250,8 @@ function quick(o){var P=[],c=o.c,i=o.ind||{},lv=o.lv||{},m=o.ma||{};
  if(ab===4)P.push(['g','فوق المتوسطات الأربعة']);else if(ab===0)P.push(['r','تحت المتوسطات الأربعة']);
  var bg=(o.big||[]).slice(-10),pos=bg.filter(function(r){return r[1]-r[2]>0}).length,neg=bg.filter(function(r){return r[1]-r[2]<0}).length,net=bg.reduce(function(a,r){return a+r[1]-r[2]},0);
  if(bg.length){if(pos>neg)P.push(['g','🐋 الكبار اشتروا '+pos+' جلسات من '+bg.length+' (صافي '+N(net/1e6,1)+' مليون)']);else if(neg>pos)P.push(['r','🐋 الكبار باعوا '+neg+' جلسات من '+bg.length+' (صافي '+N(net/1e6,1)+' مليون)'])}
- if(lv.S1){var d=(c/lv.S1[1]-1)*100;if(d>=0&&d<=3)P.push(['g','قريب من دعم ('+N(lv.S1[0])+' – '+N(lv.S1[1])+')، على بعد '+Pn(d,1)])}
- if(lv.R1){var u=(lv.R1[0]/c-1)*100;if(u>=0&&u<=3)P.push(['r','قريب من مقاومة ('+N(lv.R1[0])+')، على بعد '+Pn(u,1)])}
+ if(lv.S1&&o.D){var hs=lvHist(o.D,lv.S1,'S'),d=(c/lv.S1[1]-1)*100;if(d<=3)P.push([hs.s>=2?'g':'n',(d<=0?'السعر جوه منطقة دعم ':'قريب من دعم ')+SLBL[hs.s]+' ('+N(lv.S1[0])+')'+(d>0?' على بعد '+Pn(d,1):'')+(hs.k.length?'':' — ما اتكسرش في آخر سنتين')]);else if(hs.s>=2)P.push(['n','أقرب دعم '+N(lv.S1[0])+' '+SLBL[hs.s]+' على بعد '+Pn(d,1)])}
+ if(lv.R1&&o.D){var hr=lvHist(o.D,lv.R1,'R'),u=(lv.R1[0]/c-1)*100;if(hr.s>=2&&u<=4)P.push(['r','⚠️ مقاومة '+SLBL[hr.s]+' ('+N(lv.R1[0])+') على بعد '+Pn(Math.max(u,0),1)+' بس — لازم يتخطاها الأول']);else if(u<=3)P.push(['r','قريب من مقاومة ('+N(lv.R1[0])+') على بعد '+Pn(Math.max(u,0),1)]);if(hr.fake)P.push(['n','حاول يعدي مقاومة '+N(lv.R1[0])+' '+cnt(hr.fake,'مرة')+' ورجع نزل تحتها'])}
  if(i.rsi>=70)P.push(['r','RSI '+N(i.rsi,0)+': السهم سخن وطلع كتير']);if(i.rsi&&i.rsi<=30)P.push(['g','RSI '+N(i.rsi,0)+': السهم نزل كتير']);
  if(i.vr>=1.5)P.push(['n','السيولة آخر جلسة '+N(i.vr,1)+' مرة من المعتاد']);
  var fv=o.fin&&o.fin.fv&&o.fin.fv.fair;if(fv){var up=(fv/c-1)*100;if(up>=20)P.push(['g','أقل من قيمته العادلة بحوالي '+Pn(up,0)]);else if(up<=-20)P.push(['r','أعلى من قيمته العادلة بحوالي '+Pn(-up,0)])}
@@ -248,10 +320,11 @@ function vFlt(){app.onclick=null;var secs=Object.keys(LIST.sec).map(function(k){
   '<label>تحت القيمة العادلة بـ أقل حاجة %<input id="f_up" type="number" inputmode="decimal" placeholder="مثلًا 15"></label>'+
   '<label>الكبار آخر 10 جلسات<select id="f_bn"><option value="">أي حاجة</option><option value="pos">صافي شرا</option><option value="neg">صافي بيع</option></select></label>'+
   '<label>آخر نتايج<select id="f_ev"><option value="">أي حاجة</option><option value="✅">إيجابية</option><option value="🟡">متوسطة</option><option value="🔴">سلبية</option></select></label>'+
+  '<label>الدعوم والمقاومات<select id="f_lv"><option value="">أي حاجة</option><option value="sn">قريب من دعم قوي (أقل من 3%)</option><option value="rf">مفيش مقاومة قوية قريبة منه</option><option value="rn">تحت مقاومة قوية قريبة (أقل من 4%)</option></select></label>'+
   '<label>الأداء آخر 3 شهور<select id="f_r3"><option value="">أي حاجة</option><option value="up">طالع</option><option value="dn">نازل</option></select></label>'+
   '</div><div class="ck" style="margin-top:10px"><label><input type="checkbox" id="f_m20">فوق متوسط 20</label><label><input type="checkbox" id="f_m50">فوق متوسط 50</label><label><input type="checkbox" id="f_m100">فوق متوسط 100</label><label><input type="checkbox" id="f_m200">فوق متوسط 200</label><label><input type="checkbox" id="f_dis">عنده إفصاح جديد</label><label><input type="checkbox" id="f_sh">في مؤشر الشريعة</label></div>'+
   '<p><button class="btn sec" id="f_clr">امسح الشروط</button></p></div><div class="card"><h2 id="f_n"></h2><div id="f_out"></div></div>';
- var ids=['sec','sc','rsi','liq','pe','up','bn','ev','r3','m20','m50','m100','m200','dis','sh'];
+ var ids=['sec','sc','rsi','liq','pe','up','bn','ev','r3','lv','m20','m50','m100','m200','dis','sh'];
  ids.forEach(function(k){var e=$('#f_'+k);if(F[k]!=null){if(e.type==='checkbox')e.checked=!!F[k];else e.value=F[k]}e.oninput=e.onchange=run});
  $('#f_clr').onclick=function(){ids.forEach(function(k){var e=$('#f_'+k);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?e.options[0].value:''});run()};
  function run(){var v={};ids.forEach(function(k){var e=$('#f_'+k);v[k]=e.type==='checkbox'?e.checked:e.value});store('flt',v);
@@ -259,7 +332,7 @@ function vFlt(){app.onclick=null;var secs=Object.keys(LIST.sec).map(function(k){
    if(v.rsi==='lo'&&!(s.rsi<=30))return false;if(v.rsi==='mid'&&!(s.rsi>=40&&s.rsi<=60))return false;if(v.rsi==='hi'&&!(s.rsi>=70))return false;
    if(v.liq&&s.v<+v.liq*1e6)return false;if(v.pe&&!(s.pe&&s.pe<=+v.pe))return false;if(v.up&&!(s.up!=null&&s.up>=+v.up))return false;
    if(v.bn==='pos'&&!(s.bn>0))return false;if(v.bn==='neg'&&!(s.bn<0))return false;if(v.ev&&(s.ev||'').indexOf(v.ev)<0)return false;
-   if(v.r3==='up'&&!(s.r3>0))return false;if(v.r3==='dn'&&!(s.r3<0))return false;
+   if(v.r3==='up'&&!(s.r3>0))return false;var nr=s.lr&&s.lr[0]>=2&&s.lr[1]<=4;if(v.lv==='sn'&&!(s.ls&&s.ls[0]>=2&&s.ls[1]<=3))return false;if(v.lv==='rf'&&nr)return false;if(v.lv==='rn'&&!nr)return false;if(v.r3==='dn'&&!(s.r3<0))return false;
    if(v.m20&&!s.ma[0])return false;if(v.m50&&!s.ma[1])return false;if(v.m100&&!s.ma[2])return false;if(v.m200&&!s.ma[3])return false;
    if(v.dis&&!s.dis)return false;if(v.sh&&!s.sh)return false;return true}).sort(function(a,b){return b.sc-a.sc||b.v-a.v});
   $('#f_n').textContent=R.length+' سهم عدّوا الشروط';

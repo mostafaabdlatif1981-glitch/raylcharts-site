@@ -1,3 +1,4 @@
+from lvh import lv_hist
 import json,re,os,html,sys
 sys.path.insert(0,'/home/claude/bigLive')
 from names import NAMES
@@ -116,6 +117,7 @@ for s,c in C.items():
       'ma':[1 if c['ma'].get(k) and c['c']>=c['ma'][k] else 0 for k in ('20','50','100','200')],'rsi':round(c.get('rsi') or 0,1),
       'pe':o['fin']['pe'],'up':(round((o['fin']['fv']['fair']/c['c']-1)*100,1) if o['fin']['fv'].get('fair') else None),
       'bn':round(bn/1e6,2),'bd':len(o['big']),'dis':(o['dis'][-1][0] if o['dis'] else ''),'sh':1 if o['sh'] else 0,
+      'ls':(lambda z:[lv_hist(o['D'],z,'S')['s'],round((c['c']-z[1])/c['c']*100,1)] if z else None)(o['lv'].get('S1')),'lr':(lambda z:[lv_hist(o['D'],z,'R')['s'],round((z[0]-c['c'])/c['c']*100,1)] if z else None)(o['lv'].get('R1')),
       'sc':sc['total'],'ev':sc.get('ev',''),'r3':(round(r3,1) if r3 is not None else None)})
 L['sec']={k:{'n':v[0],'ic':v[1]} for k,v in SECN.items()}
 L['date']=max(x['lastd'] for x in C.values())
