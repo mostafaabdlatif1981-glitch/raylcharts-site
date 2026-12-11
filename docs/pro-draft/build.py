@@ -3,6 +3,9 @@ sys.path.insert(0,'/home/claude/bigLive')
 from names import NAMES
 A=json.load(open('allbars.json'));C=json.load(open('/home/claude/wk1210/calc.json'))
 E=json.load(open('/home/claude/sec1210/ext.json'));D=json.load(open('/home/claude/wk1210/D_old.json'))
+RES=json.load(open('results.json'))
+RDB={}
+for r in json.load(open('rdb.json')): RDB.setdefault(r[0],[]).append(r[1:])
 SH={r['c']:r for r in json.load(open('/home/claude/egx33/report_rows.json'))}
 SECN={k:(v['n'],v['ic']) for k,v in D['S'].items()}
 def pk(b): return [[x[0]+7200,round(x[1],4),round(x[2],4),round(x[3],4),round(x[4],4),int(x[5]) if len(x)>5 and x[5] else 0] for x in (b or [])]
@@ -52,7 +55,7 @@ for s,c in C.items():
     sh=SH.get(s); shd=None
     if sh: shd={'a':sh['Au'],'as':sh['As'],'b':sh['Bu'],'bs':sh['Bs'],'same':sh['A']==sh['B'],'gov':sh['gov']}
     o={'t':s,'n':nm,'sec':sec,'secn':SECN.get(sec,('',''))[0],'c':c['c'],'pc':c['pc'],'ch':round(c['dch'],2),'lastd':c['lastd'],'ma':c['ma'],'ind':ind,'lv':lv,'fin':fin,'sh':shd,
-       'big':BIG.get(s,[]),'dis':DIS.get(s,[])[-12:],'D':fixlast(pk(A[s]['D']),c),'60':pk(A[s]['60']),'5':pk(A[s]['5'])}
+       'res':RES.get(s,[])[:6],'rdb':RDB.get(s,[]),'big':BIG.get(s,[]),'dis':DIS.get(s,[])[-12:],'D':fixlast(pk(A[s]['D']),c),'60':pk(A[s]['60']),'5':pk(A[s]['5'])}
     json.dump(o,open(f'site/d/s/{s}.json','w'),separators=(',',':'),ensure_ascii=False)
     L['stk'].append({'t':s,'n':nm,'sec':sec,'c':c['c'],'ch':round(c['dch'],2),'v':round(c.get('v20') or 0)})
 L['sec']={k:{'n':v[0],'ic':v[1]} for k,v in SECN.items()}

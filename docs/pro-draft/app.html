@@ -65,6 +65,7 @@ var FEE=0.00185,FIX=2;
 function f(x,d){if(x==null||isNaN(x))return '—';d=d==null?(Math.abs(x)>=1000?1:2):d;return Number(x).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function pc(x){return x==null?'—':'<span class="n '+(x>=0?'up':'dn')+'">'+(x>=0?'+':'')+f(x,2)+'%</span>'}
 function N(x,d){return '<span class="n">'+f(x,d)+'</span>'}
+function bn(t){return esc(t).replace(/[+\-−]?\d[\d,\.]*%?/g,function(m){return '<span class="n">'+m+'</span>'})}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem('rp_'+k)||'null');localStorage.setItem('rp_'+k,JSON.stringify(v))}catch(e){return null}}
 var MEM={};function wl(){return store('wl')||MEM.wl||[]}function setWl(a){MEM.wl=a;store('wl',a)}
@@ -91,25 +92,25 @@ function autoLv(PV,c){var tol=c*0.006;function zones(arr){var a=arr.slice(-40).m
 function overlay(B,c,LV,intr){var m={},ab=0;[20,50,100,200].forEach(function(n){var d=sma(B,n);m[n]=d.length?d[d.length-1].value:null;if(m[n]&&c>=m[n])ab++});
  var R=rsi(B),rv=R.length?R[R.length-1].value:null;var tr=ab===4?'صاعد قوي ⬆️':ab===0?'هابط ⬇️':(m[200]&&c>=m[200]?'صاعد بس متذبذب ↗️':'هابط وبيحاول يتماسك ↘️');
  var L=['<b>📈 الاتجاه: '+tr+'</b>','فوق '+ab+' من 4 متوسطات'];
- if(rv!=null)L.push('مؤشر القوة RSI = '+N(rv,0)+': '+(rv>=70?'سخن 🔥':rv<=30?'نزل كتير 🧊':'عادي'));
+ if(rv!=null)L.push('مؤشر القوة RSI: '+N(rv,0)+' — '+(rv>=70?'سخن 🔥':rv<=30?'نزل كتير 🧊':'عادي'));
  if(LV.R1)L.push('🔴 أقرب مقاومة: '+N(LV.R1[0])+(LV.R1[1]!==LV.R1[0]?'–'+N(LV.R1[1]):''));
  if(LV.S1)L.push('🟢 أقرب دعم: '+N(LV.S1[0])+(LV.S1[1]!==LV.S1[0]?'–'+N(LV.S1[1]):''));
  if(LV.UPc&&LV.UP)L.push('لو قفل فوق '+N(LV.UPc)+' ⬅️ 🎯 '+N(LV.UP));
  if(LV.DNc&&LV.DN)L.push('لو قفل تحت '+N(LV.DNc)+' ⬅️ '+N(LV.DN));
- return L.map(function(x){return '<div>'+x+'</div>'}).join('')+'<div class="ovs">'+(LV.src||'')+'</div>'}
+ return '<ul class="t">'+L.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><p class="disc">الدعوم والمقاومات من '+(LV.src||'')+'. المحتوى تعليمي مش توصية.</p>'}
 var MAC={20:'#f59e0b',50:'#2563eb',100:'#9333ea',200:'#dc2626'};
 var TF=[['5','5 دقايق'],['60','ساعة'],['D','يومي'],['W','أسبوعي'],['M','شهري'],['Y','سنوي']];
 // ---------- الشارت ----------
 function chartBox(o,isStock){
- var st={tf:'D',type:'c',ma:{20:1,50:1,100:1,200:1},lv:1,tg:1,hl:1,ov:1,big:isStock?1:0,dis:isStock?1:0,vol:1,rsi:0,macd:0,bb:0};
+ var st={tf:'D',type:'c',ma:{20:1,50:1,100:1,200:1},lv:1,tg:1,hl:1,ov:0,big:isStock?1:0,dis:isStock?1:0,vol:1,rsi:0,macd:0,bb:0};
  var saved=store('cs2_'+(isStock?'s':'i'));if(saved)for(var k in saved)st[k]=saved[k];
  var box=document.createElement('div');box.className='card';
  function pills(){var h='<div class="pills">'+TF.map(function(t){return '<button data-tf="'+t[0]+'" class="'+(st.tf===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'+
   '<div class="pills"><button data-ty="c" class="sm '+(st.type==='c'?'on':'')+'">🕯️ شموع</button><button data-ty="l" class="sm '+(st.type==='l'?'on':'')+'">📉 خط</button>'+
   [20,50,100,200].map(function(n){return '<button data-ma="'+n+'" class="sm '+(st.ma[n]?'on':'')+'">متوسط '+n+'</button>'}).join('')+'</div>'+
-  '<div class="pills"><button data-op="ov" class="sm '+(st.ov?'on':'')+'">📝 التحليل على الرسم</button><button data-op="lv" class="sm '+(st.lv?'on':'')+'">الدعوم والمقاومات</button><button data-op="tg" class="sm '+(st.tg?'on':'')+'">🎯 المستهدفات</button>'+(isStock?'<button data-op="big" class="sm '+(st.big?'on':'')+'">🐋 الكبار</button><button data-op="dis" class="sm '+(st.dis?'on':'')+'">📢 الإفصاحات</button>':'')+
+  '<div class="pills"><button data-op="lv" class="sm '+(st.lv?'on':'')+'">الدعوم والمقاومات</button><button data-op="tg" class="sm '+(st.tg?'on':'')+'">🎯 المستهدفات</button>'+(isStock?'<button data-op="big" class="sm '+(st.big?'on':'')+'">🐋 الكبار</button><button data-op="dis" class="sm '+(st.dis?'on':'')+'">📢 الإفصاحات</button>':'')+
   '<button data-op="hl" class="sm '+(st.hl?'on':'')+'">القمم والقيعان</button><button data-op="bb" class="sm '+(st.bb?'on':'')+'">بولنجر</button><button data-op="vol" class="sm '+(st.vol?'on':'')+'">الحجم</button><button data-op="rsi" class="sm '+(st.rsi?'on':'')+'">RSI</button><button data-op="macd" class="sm '+(st.macd?'on':'')+'">MACD</button></div>';return h}
- box.innerHTML='<div class="ctl"></div><div class="legend"></div><div class="cw" style="position:relative"><div class="chart"></div><div class="ovl"></div></div><div class="sub r"></div><div class="sub m"></div><p class="disc fn"></p>';
+ box.innerHTML='<div class="ctl"></div><div class="legend"></div><div class="chart"></div><div class="sub r"></div><div class="sub m"></div><p class="disc fn"></p><div class="ta"></div>';
  function draw(){
   charts=charts.filter(function(c){if(box.contains(c._el))return false;return true});
   box.querySelector('.ctl').innerHTML=pills();
@@ -141,7 +142,7 @@ function chartBox(o,isStock){
   mk.sort(function(a,b){return a.time-b.time});main.setMarkers(mk);
   ch.timeScale().setVisibleLogicalRange({from:Math.max(0,B.length-(st.tf==='D'?160:st.tf==='W'?120:st.tf==='5'||st.tf==='60'?150:B.length)),to:B.length+3});
   box.querySelector('.legend').innerHTML='<span>آخر سعر: '+N(last[4])+'</span>'+lg.join('');
-  var ov=box.querySelector('.ovl');ov.style.display=st.ov?'':'none';if(st.ov)ov.innerHTML=overlay(B,c,LV,intr);
+  box.querySelector('.ta').innerHTML='<h2 style="margin-top:14px">📊 التحليل الفني — فريم '+({'5':'5 دقايق','60':'الساعة','D':'اليومي','W':'الأسبوعي','M':'الشهري','Y':'السنوي'}[st.tf])+'</h2>'+overlay(B,c,LV,intr)+(o.extraTA||'');
   box.querySelector('.fn').textContent=intr?'شموع '+(st.tf==='5'?'5 دقايق':'الساعة')+' لآخر 500 شمعة • الوقت بتوقيت القاهرة':'المتوسطات محسوبة على شموع الفريم اللي إنت مختاره (في اليومي = أيام، في الأسبوعي = أسابيع)';
   function sub(sel,fn){var e=box.querySelector(sel);var c=LightweightCharts.createChart(e,Object.assign({autoSize:true},opt,{timeScale:{visible:false}}));c._el=e;charts.push(c);fn(c);ch.timeScale().subscribeVisibleLogicalRangeChange(function(r){if(r)c.timeScale().setVisibleLogicalRange(r)});return c}
   if(st.rsi)sub('.r',function(c){var s=c.addLineSeries({color:'#7c3aed',lineWidth:2});var d=rsi(B);var pad=B.length-d.length;s.setData(d);s.createPriceLine({price:70,color:'#dc2626',lineStyle:2,title:'70'});s.createPriceLine({price:30,color:'#16a34a',lineStyle:2,title:'30'})});
@@ -161,7 +162,7 @@ function vIdx(){app.innerHTML=draftNote()+'<h2>📊 المؤشرات</h2>'+LIST.
 function vIdxOne(t){app.onclick=null;app.innerHTML='<button class="back">→ رجوع للمؤشرات</button><p>جاري التحميل…</p>';$('.back').onclick=function(){go('idx')};
  get('d/s/'+t+'.json').then(function(o){var x=LIST.idx.filter(function(i){return i.t===t})[0];
   app.innerHTML='<button class="back">→ رجوع للمؤشرات</button><div class="card"><div class="row"><h2 style="margin:0">'+esc(o.n)+'</h2><div><span class="big">'+f(x.c,2)+'</span> '+pc(x.ch)+'</div></div></div>';$('.back').onclick=function(){go('idx')};
-  app.appendChild(chartBox(o,false));var c=document.createElement('div');c.className='card';c.innerHTML=maTable(o.D,x.c);app.appendChild(c)})}
+  o.extraTA=maTable(o.D,x.c);app.appendChild(chartBox(o,false))})}
 function maTable(D,c){var r=[20,50,100,200].map(function(n){var d=sma(D,n);var v=d.length?d[d.length-1].value:null;return '<tr><td>متوسط '+n+' يوم</td><td>'+N(v)+'</td><td>'+(v==null?'—':(c>=v?'<span class="up">فوقه ✅</span>':'<span class="dn">تحته ❌</span>'))+'</td><td>'+(v?pc((c/v-1)*100):'—')+'</td></tr>'}).join('');
  return '<h3>📏 المتوسطات (يومي)</h3><table><tr><th>المتوسط</th><th>النقاط</th><th>السعر</th><th>البعد</th></tr>'+r+'</table>'}
 function search(q){q=(q||'').trim().toUpperCase();if(!q)return [];return LIST.stk.filter(function(s){return s.t.indexOf(q)===0||s.n.toUpperCase().indexOf(q)>=0}).slice(0,10)}
@@ -185,24 +186,32 @@ function vStock(t){app.onclick=null;app.innerHTML='<button class="back">→ رج
   app.innerHTML='<button class="back">→ رجوع للأسهم</button><div class="card"><div class="row"><div><h2 style="margin:0">'+esc(o.n)+' <span class="mut">'+o.t+'</span></h2><span class="mut">'+esc(o.secn)+' • إقفال '+esc(o.lastd)+'</span></div><button class="star" id="star">'+(on?'⭐':'☆')+'</button></div><div><span class="big">'+f(o.c)+'</span> '+pc(o.ch)+'</div></div>';
   $('.back').onclick=function(){go('stk')};
   $('#star').onclick=function(){var W=wl(),i=W.indexOf(t);if(i>=0)W.splice(i,1);else W.push(t);setWl(W);this.textContent=i>=0?'☆':'⭐'};
-  app.appendChild(chartBox(o,true));
-  var lv=o.lv||{},ht='';
+  var lv=o.lv||{};
   function z(k){var a=lv[k];return a?N(a[0])+' – '+N(a[1])+' <span class="mut">('+esc(a[2])+')</span>':'—'}
-  var two=document.createElement('div');two.className='two';
-  two.innerHTML='<div class="card"><h2>📐 الدعوم والمقاومات والمستهدفات</h2><table><tr><td>🔴 مقاومة 2</td><td>'+z('R2')+'</td></tr><tr><td>🔴 مقاومة 1</td><td>'+z('R1')+'</td></tr><tr><td><b>السعر</b></td><td><b>'+N(o.c)+'</b></td></tr><tr><td>🟢 دعم 1</td><td>'+z('S1')+'</td></tr><tr><td>🟢 دعم 2</td><td>'+z('S2')+'</td></tr></table>'+
-   '<h3>🧭 السيناريوهات</h3><ul class="t"><li>لو قفل فوق '+N(lv.UPc)+' → المستهدف الجاي '+N(lv.UP)+'.</li><li>لو قفل تحت '+N(lv.DNc)+' → الدعم الجاي '+N(lv.DN)+'.</li><li>إقفال تحت متوسط 50 ('+N(o.ma[50])+') = إشارة ضعف.</li></ul></div>'+
-   '<div class="card"><h2>📊 التحليل الفني</h2><ul class="t">'+techText(o).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+maTable(o.D,o.c)+'</div>';
-  app.appendChild(two);
-  var F=o.fin||{},fv=F.fv||{},fin=document.createElement('div');fin.className='two';
-  var bigRows=(o.big||[]).slice(-10).reverse().map(function(r){var n=r[1]-r[2];return '<tr><td>'+esc(r[0])+'</td><td>'+N(r[1]/1e6,1)+'</td><td>'+N(r[2]/1e6,1)+'</td><td class="'+(n>=0?'up':'dn')+'">'+N(n/1e6,1)+'</td></tr>'}).join('');
-  fin.innerHTML='<div class="card"><h2>💰 التحليل المالي</h2><table><tr><td>ربح السهم (EPS)</td><td>'+N(F.eps,3)+'</td></tr><tr><td>مكرر الربحية</td><td>'+N(F.pe,1)+'</td></tr><tr><td>القيمة السوقية</td><td>'+(F.mcap?N(F.mcap[0])+' '+esc(F.mcap[1]):'—')+'</td></tr><tr><td>عدد الأسهم</td><td>'+(F.shares?N(F.shares[0],0)+' '+esc(F.shares[1]):'—')+'</td></tr>'+
-   '<tr><td>القيمة العادلة: متحفظ / عادل / متفائل</td><td>'+N(fv.cons)+' / <b>'+N(fv.fair)+'</b> / '+N(fv.opt)+'</td></tr></table><p class="disc">من تقرير القطاعات الأسبوعي (القيم العادلة آخر تحديث 3/12). النتايج التفصيلية من موقع البورصة.</p>'+
-   (o.sh?'<h3>🕌 مؤشر الشريعة EGX33</h3><table><tr><td>حسبة 1 (بالأذون)</td><td>'+N(o.sh.a,1)+'% • '+N(o.sh.as,3)+' للسهم</td></tr><tr><td>حسبة 2 (من غير الأذون)</td><td>'+(o.sh.same?'نفس الرقم':N(o.sh.b,1)+'% • '+N(o.sh.bs,3)+' للسهم')+'</td></tr></table><p class="disc">المسألة محل اختلاف، فخد بالأحوط لنفسك.</p>':'')+
-   '<p><a class="btn sec" href="https://raylcharts.com/filter?s='+o.t+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">🔎 افحصه في فلتر رايل</a></p></div>'+
-   '<div class="card"><h2>🐋 الكبار آخر 10 جلسات <span class="mut">(بالمليون جنيه)</span></h2>'+(bigRows?'<table><tr><th>اليوم</th><th>شرا</th><th>بيع</th><th>الصافي</th></tr>'+bigRows+'</table>'+((o.big||[]).length<10?'<p class="disc">المسجّل لحد دلوقتي '+(o.big||[]).length+' جلسات، والجدول بيكمل لوحده لحد 10 مع كل جلسة جديدة.</p>':''):'<p>مفيش صفقات كبيرة</p>')+
-   '<h3>📢 آخر الإفصاحات</h3>'+((o.dis||[]).length?'<ul class="t">'+o.dis.slice().reverse().map(function(d){return '<li><span class="mut">'+esc(d[0])+'</span> '+esc(d[1])+'</li>'}).join('')+'</ul>':'<p class="mut">مفيش إفصاحات مسجلة في الفترة دي</p>')+
-   '<h3>🔔 تنبيه سعر</h3><div class="fld"><select id="ad"><option value="up">لو قفل فوق</option><option value="dn">لو قفل تحت</option></select><input id="ap" type="number" inputmode="decimal" placeholder="السعر"><button class="btn" id="aa">ضيف</button></div><p class="disc">في النسخة النهائية التنبيه يوصلك إشعار على الموبايل، ومربوط بحسابك.</p></div>';
+  o.extraTA='<h3>🧭 تفاصيل الفني (يومي)</h3><ul class="t">'+techText(o).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'+
+   '<h3>📐 الدعوم والمقاومات والمستهدفات</h3><table><tr><td>🔴 مقاومة 2</td><td>'+z('R2')+'</td></tr><tr><td>🔴 مقاومة 1</td><td>'+z('R1')+'</td></tr><tr><td><b>السعر</b></td><td><b>'+N(o.c)+'</b></td></tr><tr><td>🟢 دعم 1</td><td>'+z('S1')+'</td></tr><tr><td>🟢 دعم 2</td><td>'+z('S2')+'</td></tr></table>'+
+   '<ul class="t"><li>لو قفل فوق '+N(lv.UPc)+' ⬅️ 🎯 '+N(lv.UP)+'</li><li>لو قفل تحت '+N(lv.DNc)+' ⬅️ '+N(lv.DN)+'</li><li>إقفال تحت متوسط 50 ('+N(o.ma[50])+') = إشارة ضعف</li></ul>'+maTable(o.D,o.c);
+  app.appendChild(chartBox(o,true));
+  var F=o.fin||{},fv=F.fv||{},up=fv.fair?(fv.fair/o.c-1)*100:null;
+  var fin=document.createElement('div');fin.className='card';
+  fin.innerHTML='<h2>💰 التحليل المالي</h2><table><tr><td>ربح السهم (EPS)</td><td>'+N(F.eps,3)+'</td></tr><tr><td>مكرر الربحية</td><td>'+N(F.pe,1)+'</td></tr><tr><td>القيمة السوقية</td><td>'+(F.mcap?N(F.mcap[0])+' '+esc(F.mcap[1]):'—')+'</td></tr><tr><td>عدد الأسهم</td><td>'+(F.shares?N(F.shares[0],0)+' '+esc(F.shares[1]):'—')+'</td></tr>'+
+   '<tr><td>القيمة العادلة: متحفظ / عادل / متفائل</td><td>'+N(fv.cons)+' / <b>'+N(fv.fair)+'</b> / '+N(fv.opt)+'</td></tr><tr><td>الفرق بين السعر والقيمة العادلة</td><td>'+(up==null?'—':pc(up))+'</td></tr></table><p class="disc">من تقرير القطاعات الأسبوعي (القيم العادلة آخر تحديث 3/12).</p>'+
+   (o.sh?'<h3>🕌 مؤشر الشريعة EGX33</h3><table><tr><td>حسبة 1 (بالأذون)</td><td>'+'<span class="n">'+f(o.sh.a,1)+'%</span> • '+N(o.sh.as,3)+' للسهم</td></tr><tr><td>حسبة 2 (من غير الأذون)</td><td>'+(o.sh.same?'نفس الرقم':'<span class="n">'+f(o.sh.b,1)+'%</span> • '+N(o.sh.bs,3)+' للسهم')+'</td></tr></table><p class="disc">المسألة محل اختلاف، فخد بالأحوط لنفسك.</p>':'');
   app.appendChild(fin);
+  var fs=document.createElement('div');fs.className='card';
+  var pn={'2026-09-30':'9 شهور 2026','2026-06-30':'6 شهور 2026','2026-03-31':'3 شهور 2026'};
+  var rd=(o.rdb||[]).map(function(r){var ch=r[4]&&r[3]!=null&&r[4]!==0?((r[3]-r[4])/Math.abs(r[4]))*100:null;return '<tr><td>'+esc(r[0])+' → '+esc(r[1])+'<br><span class="mut">'+esc(r[2]||'')+'</span></td><td class="'+(r[3]>=0?'up':'dn')+'">'+N(r[3]/1e6,1)+'</td><td>'+N(r[4]/1e6,1)+'</td><td>'+pc(ch)+'</td></tr>'}).join('');
+  var rs=(o.res||[]).map(function(r){return '<li><b>'+esc(r[1])+'</b> <span class="mut">(اتعلنت '+esc(r[0])+')</span><br>'+bn(r[2])+'<br>'+esc(r[3])+' — '+bn(r[4])+'</li>'}).join('');
+  fs.innerHTML='<h2>📑 القوائم المالية</h2>'+(rd?'<table><tr><th>الفترة</th><th>صافي الربح (مليون)</th><th>نفس الفترة اللي فاتت</th><th>التغير</th></tr>'+rd+'</table>':'')+
+   (rs?'<h3>آخر النتايج المعلنة</h3><ul class="t">'+rs+'</ul>':(rd?'':'<p class="mut">لسه ما سجلناش نتايج السهم ده في الأرشيف.</p>'))+'<p class="disc">المصدر: إفصاحات الشركة على موقع البورصة المصرية. في النسخة النهائية هنضيف الإيرادات والأصول والديون والتدفقات ربع بربع.</p>';
+  app.appendChild(fs);
+  var bigRows=(o.big||[]).slice(-10).reverse().map(function(r){var n=r[1]-r[2];return '<tr><td>'+esc(r[0])+'</td><td>'+N(r[1]/1e6,1)+'</td><td>'+N(r[2]/1e6,1)+'</td><td class="'+(n>=0?'up':'dn')+'">'+N(n/1e6,1)+'</td></tr>'}).join('');
+  var more=document.createElement('div');more.className='card';
+  more.innerHTML='<h2>🐋 الكبار آخر 10 جلسات <span class="mut">(بالمليون جنيه)</span></h2>'+(bigRows?'<table><tr><th>اليوم</th><th>شرا</th><th>بيع</th><th>الصافي</th></tr>'+bigRows+'</table>'+((o.big||[]).length<10?'<p class="disc">المسجّل لحد دلوقتي '+(o.big||[]).length+' جلسات، والجدول بيكمل لوحده لحد 10 مع كل جلسة جديدة.</p>':''):'<p>مفيش صفقات كبيرة</p>')+
+   '<h3>📢 آخر الإفصاحات</h3>'+((o.dis||[]).length?'<ul class="t">'+o.dis.slice().reverse().map(function(d){return '<li><span class="mut">'+esc(d[0])+'</span> '+bn(d[1])+'</li>'}).join('')+'</ul>':'<p class="mut">مفيش إفصاحات مسجلة في الفترة دي</p>')+
+   '<h3>🔔 تنبيه سعر</h3><div class="fld"><select id="ad"><option value="up">لو قفل فوق</option><option value="dn">لو قفل تحت</option></select><input id="ap" type="number" inputmode="decimal" placeholder="السعر"><button class="btn" id="aa">ضيف</button></div><p class="disc">في النسخة النهائية التنبيه يوصلك إشعار على الموبايل، ومربوط بحسابك.</p>'+
+   '<p><a class="btn sec" href="https://raylcharts.com/filter?s='+o.t+'" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">🔎 افحصه في فلتر رايل</a></p>';
+  app.appendChild(more);
   $('#aa').onclick=function(){var p=parseFloat($('#ap').value);if(!p)return;var A=alerts();A.push({t:t,d:$('#ad').value,p:p});setAl(A);this.textContent='✅ اتضاف'};
   var d=document.createElement('p');d.className='disc';d.textContent='المصادر: الإقفال الرسمي للبورصة المصرية • الشموع من TradingView • الكبار من ثاندر X • الإفصاحات من موقع البورصة • المحتوى تعليمي مش توصية.';app.appendChild(d)})}
 function vMap(){app.onclick=null;var by={};LIST.stk.forEach(function(s){(by[s.sec]=by[s.sec]||[]).push(s)});
