@@ -60,6 +60,7 @@ ul.t{margin:0;padding-right:20px;line-height:1.9}ul.t li{margin:2px 0}
 @media(min-width:900px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:0}}
 .lvsum{background:#f0fdf4;border-radius:10px;padding:10px 12px;font-weight:700}.lvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px}.lvc{border:1px solid #d7e6da;border-radius:12px;padding:10px 12px;background:#fff}.lvc.s{border-right:5px solid #16a34a}.lvc.r{border-right:5px solid #dc2626}.lvh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.lvb{color:#fff;border-radius:20px;padding:2px 10px;font-size:.9em}.lvc ul{margin:6px 0;padding-right:18px}.lvc li{margin:3px 0}.lva{background:#fffbeb;border-radius:8px;padding:8px;margin:6px 0 0;font-weight:700}
 .ctip{position:absolute;z-index:5;display:none;background:rgba(255,255,255,.96);border:1px solid #cfe0d3;border-radius:10px;padding:8px 10px;font-size:14px;line-height:1.6;box-shadow:0 2px 10px #0002;pointer-events:none;max-width:240px}.ctip hr{border:0;border-top:1px solid #e2ece4;margin:4px 0}
+.spk{float:left;margin-top:14px}.gl{background:#f8fbf8;border:1px solid #d7e6da;border-radius:12px;padding:10px 14px;margin:12px 0}.gl summary{font-weight:800;cursor:pointer;font-size:1.05em}.gl li{margin:5px 0}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;max-width:90%}
 </style></head><body>
 <header><div class="brand"><span>📈 رايل برو شارت</span><small>مسودة للمراجعة</small></div>
 <nav id="nav"><button data-v="idx" class="on">المؤشرات</button><button data-v="stk">الأسهم</button><button data-v="flt">🔎 فلتر متقدم</button><button data-v="map">خريطة السوق</button><button data-v="wl">⭐ قايمتي</button><button data-v="cmp">قارن سهمين</button><button data-v="tools">🧮 أدوات</button></nav></header>
@@ -154,6 +155,41 @@ function lvDetail(I,c,per){if(!I.length)return '';
  var h='<h3>🧱 الدعوم والمقاومات بالتفصيل</h3>'+(sum.length?'<p class="lvsum">الخلاصة: '+sum.join('، و')+'.</p>':'')+'<div class="lvg">';
  I.forEach(function(L){var t=lvSent(L,c,per);h+='<div class="lvc '+(L.kind==='S'?'s':'r')+'"><div class="lvh"><b>'+(L.kind==='S'?'🟢 ':'🔴 ')+L.nm+': '+t.rng+'</b><span class="lvb" style="background:'+SCLR[L.h.s]+'">'+SLBL[L.h.s]+'</span></div><ul>'+t.P.map(function(p){return '<li>'+p+'</li>'}).join('')+'</ul>'+(t.a?'<p class="lva">'+t.a+'</p>':'')+'</div>'});
  return h+'</div><p class="disc">«قوي» = السهم اختبره كذا مرة وما كسرهوش. «كسر» = إقفال يومي تحته بأكتر من 1%. «وهمي» = رجع فوقه خلال 5 جلسات. المحتوى تعليمي مش توصية.</p>'}
+
+// ---------- شرح المصطلحات + التحليل الصوتي ----------
+function glossary(){return '<details class="gl" open><summary>📘 يعني إيه الكلام ده؟ (شرح بسيط)</summary><ul>'+[
+ '<b>الدعم:</b> سعر تحت السهم، السهم كان بينزل لحد عنده ويرجع يطلع، كأنه أرضية بتسنده.',
+ '<b>المقاومة:</b> سعر فوق السهم، السهم كان بيطلع لحد عنده ويرجع ينزل، كأنه سقف.',
+ '<b>منطقة:</b> الدعم أو المقاومة مش رقم واحد بالظبط، هو منطقة صغيرة بين رقمين.',
+ '<b>ارتد منها:</b> السهم وصل للمنطقة ورجع منها من غير ما يقفل تحتها.',
+ '<b>الكسر:</b> السهم يقفل آخر اليوم تحت الدعم بأكتر من 1%. مجرد نزول جوه اليوم ورجوع مش بنحسبه كسر.',
+ '<b>كسر وهمي:</b> السهم قفل تحت الدعم بس رجع فوقه خلال 5 جلسات أو أقل. ده معناه إن الدعم لسه شغال.',
+ '<b>الاختراق:</b> السهم يقفل آخر اليوم فوق المقاومة بأكتر من 1%.',
+ '<b>اختراق فاشل (ما كملش):</b> السهم عدّى المقاومة بس رجع نزل تحتها تاني خلال أيام. عشان كده بنقول: العبرة بالإقفال فوقها كذا يوم.',
+ '<b>قوي جدًا 💪💪:</b> السهم اختبره 3 مرات أو أكتر وما كسرهوش ولا مرة في آخر سنتين.',
+ '<b>قوي 💪:</b> اختبره 3 مرات أو أكتر، وما اتكسرش كسر حقيقي في آخر سنة.',
+ '<b>متوسط 🟡:</b> اشتغل كدعم أو مقاومة، بس اتكسر قبل كده أو لسه ما اتختبرش كتير.',
+ '<b>ضعيف ⚠️:</b> اتكسر كسر حقيقي مرتين أو أكتر في آخر 6 شهور، أو 3 مرات في آخر سنة، فما تعتمدش عليه لوحده.',
+ '<b>المتوسطات (20، 50، 100، 200):</b> متوسط سعر السهم في آخر 20 أو 50 أو 100 أو 200 يوم. لو السعر فوقهم يبقى الاتجاه أقوى.',
+ '<b>مؤشر القوة RSI:</b> رقم من 0 لـ 100. فوق 70 السهم طالع كتير وسخن، وتحت 30 نازل كتير.',
+ '<b>المستهدف:</b> المكان اللي ممكن السهم يروحله لو قفل فوق المقاومة، أو تحت الدعم.'
+ ].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul><p class="disc">ده شرح تعليمي عشان تفهم الأرقام. المحتوى تعليمي مش توصية.</p></details>'}
+var SPK={on:0};
+function spClean(t){return t.replace(/(\d),(?=\d{3})/g,'$1').replace(/[\u{1F000}-\u{1FAFF}☀-➿⬀-⯿️‍]/gu,'').replace(/(\d)\s*[–-]\s*(\d)/g,'$1 لحد $2').replace(/%/g,' في المية').replace(/RSI/g,'').replace(/⬅️|→|←/g,' يبقى ').replace(/\s+/g,' ').trim()}
+function spStop(){try{speechSynthesis.cancel()}catch(e){}SPK.on=0;document.querySelectorAll('.spk').forEach(function(b){b.textContent='🔊 اسمع التحليل'})}
+function spSay(parts,btn){if(!('speechSynthesis' in window)){alert0('الموبايل ده ما بيدعمش القراية الصوتية');return}
+ if(SPK.on){spStop();return}
+ var V=speechSynthesis.getVoices(),v=V.filter(function(x){return /^ar[-_]EG/i.test(x.lang)})[0]||V.filter(function(x){return /^ar/i.test(x.lang)})[0];
+ if(!v&&V.length){alert0('مفيش صوت عربي متسطب على الجهاز ده. من إعدادات الموبايل: اللغة ← تحويل النص لكلام ← ضيف العربي.');return}
+ SPK.on=1;btn.textContent='⏹️ وقّف الصوت';
+ var Q=[];parts.forEach(function(p){spClean(p).split(/(?<=[.؟!:،])\s+/).forEach(function(x){if(x.length>1)Q.push(x)})});
+ Q.forEach(function(x,i){var u=new SpeechSynthesisUtterance(x);u.lang=v?v.lang:'ar-EG';if(v)u.voice=v;u.rate=0.95;if(i===Q.length-1)u.onend=spStop;speechSynthesis.speak(u)})}
+function alert0(m){var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove()},5000)}
+function taSpeech(o,box){var P=[],ta=box.querySelector('.ta');P.push('تحليل '+(o.n||o.t)+'. آخر سعر '+N(o.c||0)+'.');
+ ta.querySelectorAll(':scope > ul.t:first-of-type li').forEach(function(li){P.push(li.innerText)});
+ var sm=ta.querySelector('.lvsum');if(sm)P.push(sm.innerText);
+ ta.querySelectorAll('.lvc').forEach(function(c){P.push(c.querySelector('.lvh b').innerText+'. قوته: '+c.querySelector('.lvb').innerText+'.');c.querySelectorAll('li').forEach(function(li){P.push(li.innerText)});var a=c.querySelector('.lva');if(a)P.push(a.innerText)});
+ P.push('ده تحليل تعليمي من رايل، مش توصية.');return P}
 var MAC={20:'#f59e0b',50:'#2563eb',100:'#9333ea',200:'#dc2626'};
 var TF=[['5','5 دقايق'],['60','ساعة'],['D','يومي'],['W','أسبوعي'],['M','شهري'],['Y','سنوي']];
 // ---------- الشارت ----------
@@ -219,7 +255,7 @@ function chartBox(o,isStock){
   setTimeout(lay,30);
   ch.timeScale().setVisibleLogicalRange({from:Math.max(0,B.length-(st.tf==='D'?160:st.tf==='W'?120:st.tf==='5'||st.tf==='60'?150:B.length)),to:B.length+3});
   box.querySelector('.legend').innerHTML='<span>آخر سعر: '+N(last[4])+'</span>'+lg.join('');
-  box.querySelector('.ta').innerHTML='<h2 style="margin-top:14px">📊 التحليل الفني — فريم '+({'5':'5 دقايق','60':'الساعة','D':'اليومي','W':'الأسبوعي','M':'الشهري','Y':'السنوي'}[st.tf])+'</h2>'+overlay(B,c,LV,intr)+lvDetail(LI,c,per)+(o.extraTA||'');
+  spStop();box.querySelector('.ta').innerHTML='<button class="btn spk">🔊 اسمع التحليل</button><h2 style="margin-top:14px">📊 التحليل الفني — فريم '+({'5':'5 دقايق','60':'الساعة','D':'اليومي','W':'الأسبوعي','M':'الشهري','Y':'السنوي'}[st.tf])+'</h2>'+overlay(B,c,LV,intr)+lvDetail(LI,c,per)+glossary()+(o.extraTA||'');box.querySelector('.spk').onclick=function(){spSay(taSpeech(o,box),this)};
   box.querySelector('.fn').textContent=intr?'شموع '+(st.tf==='5'?'5 دقايق':'الساعة')+' لآخر 500 شمعة • الوقت بتوقيت القاهرة':'المتوسطات محسوبة على شموع الفريم اللي إنت مختاره (في اليومي = أيام، في الأسبوعي = أسابيع)';
   function sub(sel,fn){var e=box.querySelector(sel);var c=LightweightCharts.createChart(e,Object.assign({autoSize:true},opt,{timeScale:{visible:false}}));c._el=e;charts.push(c);fn(c);ch.timeScale().subscribeVisibleLogicalRangeChange(function(r){if(r)c.timeScale().setVisibleLogicalRange(r)});return c}
   if(st.rsi)sub('.r',function(c){var s=c.addLineSeries({color:'#7c3aed',lineWidth:2});var d=rsi(B);var pad=B.length-d.length;s.setData(d);s.createPriceLine({price:70,color:'#dc2626',lineStyle:2,title:'70'});s.createPriceLine({price:30,color:'#16a34a',lineStyle:2,title:'30'})});
