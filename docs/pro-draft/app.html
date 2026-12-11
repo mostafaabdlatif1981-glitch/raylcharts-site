@@ -51,11 +51,16 @@ ul.t{margin:0;padding-right:20px;line-height:1.9}ul.t li{margin:2px 0}
 .draft{background:#fff3c4;border:2px dashed #d8b13a;border-radius:12px;padding:8px 12px;font-size:15px;margin-bottom:10px}
 .ovl{position:absolute;top:8px;left:8px;z-index:5;background:rgba(255,255,255,.92);border:2px solid #15803D;border-radius:12px;padding:6px 10px;font-size:14px;line-height:1.6;max-width:52%;pointer-events:none;box-shadow:0 2px 8px #0002}.ovl .ovs{font-size:11px;color:var(--mut)}
 @media(min-width:900px){.ovl{font-size:16px}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{border-radius:12px;padding:7px 12px;font-size:16px;line-height:1.5}.cg{background:#dcf3e3;color:#14532D}.cr{background:#fde2e2;color:#7f1d1d}.cn{background:#eef3ef;color:#10261a}
+.sc{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:4px 12px;font-weight:800;font-size:18px;color:#fff}
+.bar{height:12px;border-radius:6px;background:#e5ece7;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;border-radius:6px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.fg label{display:flex;flex-direction:column;gap:4px;font-size:15px}.fg select,.fg input{font:inherit;font-size:17px;padding:7px 9px;border:2px solid #14532d55;border-radius:10px}
+.ck{display:flex;flex-wrap:wrap;gap:6px}.ck label{flex-direction:row;align-items:center;gap:6px;background:#eef3ef;border-radius:10px;padding:6px 10px;font-size:15px}
 .back{font:inherit;font-weight:800;background:none;border:0;color:var(--g2);font-size:18px;cursor:pointer;padding:0 0 8px}
 @media(min-width:900px){.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two .card{margin:0}}
 </style></head><body>
 <header><div class="brand"><span>📈 رايل برو شارت</span><small>مسودة للمراجعة</small></div>
-<nav id="nav"><button data-v="idx" class="on">المؤشرات</button><button data-v="stk">الأسهم</button><button data-v="map">خريطة السوق</button><button data-v="wl">⭐ قايمتي</button><button data-v="cmp">قارن سهمين</button><button data-v="tools">🧮 أدوات</button></nav></header>
+<nav id="nav"><button data-v="idx" class="on">المؤشرات</button><button data-v="stk">الأسهم</button><button data-v="flt">🔎 فلتر متقدم</button><button data-v="map">خريطة السوق</button><button data-v="wl">⭐ قايمتي</button><button data-v="cmp">قارن سهمين</button><button data-v="tools">🧮 أدوات</button></nav></header>
 <main id="app"></main>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
@@ -154,7 +159,7 @@ function chartBox(o,isStock){
  setTimeout(draw,0);return box}
 // ---------- الصفحات ----------
 function go(v,arg){killCharts();[].forEach.call(document.querySelectorAll('nav button'),function(b){b.className=b.dataset.v===v?'on':''});scrollTo(0,0);
- location.hash=v+(arg?'-'+arg:'');({idx:vIdx,stk:vStk,map:vMap,wl:vWl,cmp:vCmp,tools:vTools,i:vIdxOne,s:vStock}[v]||vIdx)(arg)}
+ location.hash=v+(arg?'-'+arg:'');({idx:vIdx,stk:vStk,flt:vFlt,map:vMap,wl:vWl,cmp:vCmp,tools:vTools,i:vIdxOne,s:vStock}[v]||vIdx)(arg)}
 function draftNote(){return '<div class="draft">🧪 مسودة للمراجعة • الداتا لحد إقفال '+esc(LIST.date)+' • مفيش أي حاجة هنا منشورة للناس</div>'}
 function vIdx(){app.innerHTML=draftNote()+'<h2>📊 المؤشرات</h2>'+LIST.idx.map(function(x){return '<div class="card ix" data-i="'+x.t+'"><div class="row"><div><h2 style="margin:0">'+esc(x.n)+'</h2><span class="mut">'+x.t+'</span></div><div style="text-align:left"><div class="v">'+f(x.c,2)+'</div>'+pc(x.ch)+'</div></div></div>'}).join('')+
  '<p class="disc">دوس على أي مؤشر يفتح الشارت بالمتوسطات والفريمات.</p>';
@@ -165,6 +170,23 @@ function vIdxOne(t){app.onclick=null;app.innerHTML='<button class="back">→ ر�
   o.extraTA=maTable(o.D,x.c);app.appendChild(chartBox(o,false))})}
 function maTable(D,c){var r=[20,50,100,200].map(function(n){var d=sma(D,n);var v=d.length?d[d.length-1].value:null;return '<tr><td>متوسط '+n+' يوم</td><td>'+N(v)+'</td><td>'+(v==null?'—':(c>=v?'<span class="up">فوقه ✅</span>':'<span class="dn">تحته ❌</span>'))+'</td><td>'+(v?pc((c/v-1)*100):'—')+'</td></tr>'}).join('');
  return '<h3>📏 المتوسطات (يومي)</h3><table><tr><th>المتوسط</th><th>النقاط</th><th>السعر</th><th>البعد</th></tr>'+r+'</table>'}
+function scCol(v){return v>=4?'#15803D':v>=3?'#ca8a04':v>=2?'#ea580c':'#b91c1c'}
+function scBadge(v){return '<span class="sc" style="background:'+scCol(v)+'">⭐ '+N(v,1)+' من 5</span>'}
+function Pn(x,d,sg){return '<span class="n">'+(sg&&x>=0?'+':'')+f(x,d)+'%</span>'}
+function quick(o){var P=[],c=o.c,i=o.ind||{},lv=o.lv||{},m=o.ma||{};
+ var ab=[20,50,100,200].filter(function(n){return m[n]&&c>=m[n]}).length;
+ if(ab===4)P.push(['g','فوق المتوسطات الأربعة']);else if(ab===0)P.push(['r','تحت المتوسطات الأربعة']);
+ var bg=(o.big||[]).slice(-10),pos=bg.filter(function(r){return r[1]-r[2]>0}).length,neg=bg.filter(function(r){return r[1]-r[2]<0}).length,net=bg.reduce(function(a,r){return a+r[1]-r[2]},0);
+ if(bg.length){if(pos>neg)P.push(['g','🐋 الكبار اشتروا '+pos+' جلسات من '+bg.length+' (صافي '+N(net/1e6,1)+' مليون)']);else if(neg>pos)P.push(['r','🐋 الكبار باعوا '+neg+' جلسات من '+bg.length+' (صافي '+N(net/1e6,1)+' مليون)'])}
+ if(lv.S1){var d=(c/lv.S1[1]-1)*100;if(d>=0&&d<=3)P.push(['g','قريب من دعم ('+N(lv.S1[0])+' – '+N(lv.S1[1])+')، على بعد '+Pn(d,1)])}
+ if(lv.R1){var u=(lv.R1[0]/c-1)*100;if(u>=0&&u<=3)P.push(['r','قريب من مقاومة ('+N(lv.R1[0])+')، على بعد '+Pn(u,1)])}
+ if(i.rsi>=70)P.push(['r','RSI '+N(i.rsi,0)+': السهم سخن وطلع كتير']);if(i.rsi&&i.rsi<=30)P.push(['g','RSI '+N(i.rsi,0)+': السهم نزل كتير']);
+ if(i.vr>=1.5)P.push(['n','السيولة آخر جلسة '+N(i.vr,1)+' مرة من المعتاد']);
+ var fv=o.fin&&o.fin.fv&&o.fin.fv.fair;if(fv){var up=(fv/c-1)*100;if(up>=20)P.push(['g','أقل من قيمته العادلة بحوالي '+Pn(up,0)]);else if(up<=-20)P.push(['r','أعلى من قيمته العادلة بحوالي '+Pn(-up,0)])}
+ var g=o.score&&o.score.g;if(g!=null)P.push([g>=0?'g':'r','صافي الربح في آخر نتايج '+Pn(g,0,1)]);
+ if((o.dis||[]).length){var dd=o.dis[o.dis.length-1][0];P.push(['n','📢 آخر إفصاح يوم '+esc(dd)])}
+ if(o.sh)P.push(['n','🕌 في مؤشر الشريعة']);
+ return P}
 function search(q){q=(q||'').trim().toUpperCase();if(!q)return [];return LIST.stk.filter(function(s){return s.t.indexOf(q)===0||s.n.toUpperCase().indexOf(q)>=0}).slice(0,10)}
 function vStk(){app.onclick=null;app.innerHTML=draftNote()+'<h2>🔎 الأسهم</h2><input class="q" id="q" placeholder="اكتب الرمز أو اسم الشركة… مثلًا SWDY أو السويدي" autocomplete="off"><div class="sugg card" id="sg" style="padding:0;margin-top:6px"></div>'+
  '<h3>الأكتر سيولة</h3><div class="card" id="top"></div>';
@@ -183,7 +205,7 @@ function techText(o){var c=o.c,m=o.ma,i=o.ind,L=[];var ab=[20,50,100,200].filter
  if(i.hi65)L.push('أعلى سعر آخر 65 جلسة '+N(i.hi65)+' وأقل سعر '+N(i.lo65)+'.');return L}
 function vStock(t){app.onclick=null;app.innerHTML='<button class="back">→ رجوع للأسهم</button><p>جاري التحميل…</p>';$('.back').onclick=function(){go('stk')};
  get('d/s/'+t+'.json').then(function(o){var W=wl(),on=W.indexOf(t)>=0;
-  app.innerHTML='<button class="back">→ رجوع للأسهم</button><div class="card"><div class="row"><div><h2 style="margin:0">'+esc(o.n)+' <span class="mut">'+o.t+'</span></h2><span class="mut">'+esc(o.secn)+' • إقفال '+esc(o.lastd)+'</span></div><button class="star" id="star">'+(on?'⭐':'☆')+'</button></div><div><span class="big">'+f(o.c)+'</span> '+pc(o.ch)+'</div></div>';
+  app.innerHTML='<button class="back">→ رجوع للأسهم</button><div class="card"><div class="row"><div><h2 style="margin:0">'+esc(o.n)+' <span class="mut">'+o.t+'</span></h2><span class="mut">'+esc(o.secn)+' • إقفال '+esc(o.lastd)+'</span></div><button class="star" id="star">'+(on?'⭐':'☆')+'</button></div><div class="row"><div><span class="big">'+f(o.c)+'</span> '+pc(o.ch)+'</div>'+(o.score?scBadge(o.score.total):'')+'</div></div><div class="card"><h2>⚡ نقط رايل السريعة</h2><div class="chips">'+quick(o).map(function(p){return '<span class="c'+p[0]+'">'+p[1]+'</span>'}).join('')+'</div></div>';
   $('.back').onclick=function(){go('stk')};
   $('#star').onclick=function(){var W=wl(),i=W.indexOf(t);if(i>=0)W.splice(i,1);else W.push(t);setWl(W);this.textContent=i>=0?'☆':'⭐'};
   var lv=o.lv||{};
@@ -194,7 +216,8 @@ function vStock(t){app.onclick=null;app.innerHTML='<button class="back">→ رج
   app.appendChild(chartBox(o,true));
   var F=o.fin||{},fv=F.fv||{},up=fv.fair?(fv.fair/o.c-1)*100:null;
   var fin=document.createElement('div');fin.className='card';
-  fin.innerHTML='<h2>💰 التحليل المالي</h2><table><tr><td>ربح السهم (EPS)</td><td>'+N(F.eps,3)+'</td></tr><tr><td>مكرر الربحية</td><td>'+N(F.pe,1)+'</td></tr><tr><td>القيمة السوقية</td><td>'+(F.mcap?N(F.mcap[0])+' '+esc(F.mcap[1]):'—')+'</td></tr><tr><td>عدد الأسهم</td><td>'+(F.shares?N(F.shares[0],0)+' '+esc(F.shares[1]):'—')+'</td></tr>'+
+  var SP=o.score?Object.keys(o.score.parts).map(function(k){var v=o.score.parts[k];return '<tr><td>'+k+'</td><td><div class="bar"><i style="width:'+(v*20)+'%;background:'+scCol(v)+'"></i></div></td><td>'+v+' من 5</td></tr>'}).join(''):'';
+  fin.innerHTML='<h2>💰 التحليل المالي</h2>'+(o.score?'<h3>⭐ درجة رايل للصحة المالية: '+scBadge(o.score.total)+'</h3><table>'+SP+'</table><p class="disc">التقييم = مكرر الربحية قصاد متوسط القطاع والقيمة العادلة • الربحية والنمو = آخر نتايج معلنة • زخم السعر = فوق كام متوسط • السيولة والاستقرار = متوسط التداول وتذبذب السعر. التدفقات النقدية والديون هتدخل لما نسحب القوايم كاملة.</p><h3>📋 الأرقام</h3>':'')+'<table><tr><td>ربح السهم (EPS)</td><td>'+N(F.eps,3)+'</td></tr><tr><td>مكرر الربحية</td><td>'+N(F.pe,1)+'</td></tr><tr><td>القيمة السوقية</td><td>'+(F.mcap?N(F.mcap[0])+' '+esc(F.mcap[1]):'—')+'</td></tr><tr><td>عدد الأسهم</td><td>'+(F.shares?N(F.shares[0],0)+' '+esc(F.shares[1]):'—')+'</td></tr>'+
    '<tr><td>القيمة العادلة: متحفظ / عادل / متفائل</td><td>'+N(fv.cons)+' / <b>'+N(fv.fair)+'</b> / '+N(fv.opt)+'</td></tr><tr><td>الفرق بين السعر والقيمة العادلة</td><td>'+(up==null?'—':pc(up))+'</td></tr></table><p class="disc">من تقرير القطاعات الأسبوعي (القيم العادلة آخر تحديث 3/12).</p>'+
    (o.sh?'<h3>🕌 مؤشر الشريعة EGX33</h3><table><tr><td>حسبة 1 (بالأذون)</td><td>'+'<span class="n">'+f(o.sh.a,1)+'%</span> • '+N(o.sh.as,3)+' للسهم</td></tr><tr><td>حسبة 2 (من غير الأذون)</td><td>'+(o.sh.same?'نفس الرقم':'<span class="n">'+f(o.sh.b,1)+'%</span> • '+N(o.sh.bs,3)+' للسهم')+'</td></tr></table><p class="disc">المسألة محل اختلاف، فخد بالأحوط لنفسك.</p>':'');
   app.appendChild(fin);
@@ -214,6 +237,34 @@ function vStock(t){app.onclick=null;app.innerHTML='<button class="back">→ رج
   app.appendChild(more);
   $('#aa').onclick=function(){var p=parseFloat($('#ap').value);if(!p)return;var A=alerts();A.push({t:t,d:$('#ad').value,p:p});setAl(A);this.textContent='✅ اتضاف'};
   var d=document.createElement('p');d.className='disc';d.textContent='المصادر: الإقفال الرسمي للبورصة المصرية • الشموع من TradingView • الكبار من ثاندر X • الإفصاحات من موقع البورصة • المحتوى تعليمي مش توصية.';app.appendChild(d)})}
+function vFlt(){app.onclick=null;var secs=Object.keys(LIST.sec).map(function(k){return '<option value="'+k+'">'+esc(LIST.sec[k].n)+'</option>'}).join('');
+ var F=store('flt')||{};
+ app.innerHTML=draftNote()+'<h2>🔎 فلتر رايل المتقدم</h2><p class="disc">ده غير «فلتر رايل» بتاع الـ8 خطوات. اختار الشروط اللي تهمك، والنتيجة بتطلع على طول.</p><div class="card"><div class="fg">'+
+  '<label>القطاع<select id="f_sec"><option value="">كل القطاعات</option>'+secs+'</select></label>'+
+  '<label>درجة رايل أقل حاجة<select id="f_sc"><option value="0">أي درجة</option><option value="3">3 فأكتر</option><option value="3.5">3.5 فأكتر</option><option value="4">4 فأكتر</option></select></label>'+
+  '<label>مؤشر القوة RSI<select id="f_rsi"><option value="">أي قيمة</option><option value="lo">تحت 30 (نزل كتير)</option><option value="mid">من 40 لـ 60</option><option value="hi">فوق 70 (سخن)</option></select></label>'+
+  '<label>السيولة اليومية أقل حاجة (مليون)<input id="f_liq" type="number" inputmode="decimal" placeholder="مثلًا 5"></label>'+
+  '<label>مكرر الربحية أقصى حاجة<input id="f_pe" type="number" inputmode="decimal" placeholder="مثلًا 10"></label>'+
+  '<label>تحت القيمة العادلة بـ أقل حاجة %<input id="f_up" type="number" inputmode="decimal" placeholder="مثلًا 15"></label>'+
+  '<label>الكبار آخر 10 جلسات<select id="f_bn"><option value="">أي حاجة</option><option value="pos">صافي شرا</option><option value="neg">صافي بيع</option></select></label>'+
+  '<label>آخر نتايج<select id="f_ev"><option value="">أي حاجة</option><option value="✅">إيجابية</option><option value="🟡">متوسطة</option><option value="🔴">سلبية</option></select></label>'+
+  '<label>الأداء آخر 3 شهور<select id="f_r3"><option value="">أي حاجة</option><option value="up">طالع</option><option value="dn">نازل</option></select></label>'+
+  '</div><div class="ck" style="margin-top:10px"><label><input type="checkbox" id="f_m20">فوق متوسط 20</label><label><input type="checkbox" id="f_m50">فوق متوسط 50</label><label><input type="checkbox" id="f_m100">فوق متوسط 100</label><label><input type="checkbox" id="f_m200">فوق متوسط 200</label><label><input type="checkbox" id="f_dis">عنده إفصاح جديد</label><label><input type="checkbox" id="f_sh">في مؤشر الشريعة</label></div>'+
+  '<p><button class="btn sec" id="f_clr">امسح الشروط</button></p></div><div class="card"><h2 id="f_n"></h2><div id="f_out"></div></div>';
+ var ids=['sec','sc','rsi','liq','pe','up','bn','ev','r3','m20','m50','m100','m200','dis','sh'];
+ ids.forEach(function(k){var e=$('#f_'+k);if(F[k]!=null){if(e.type==='checkbox')e.checked=!!F[k];else e.value=F[k]}e.oninput=e.onchange=run});
+ $('#f_clr').onclick=function(){ids.forEach(function(k){var e=$('#f_'+k);if(e.type==='checkbox')e.checked=false;else e.value=e.tagName==='SELECT'?e.options[0].value:''});run()};
+ function run(){var v={};ids.forEach(function(k){var e=$('#f_'+k);v[k]=e.type==='checkbox'?e.checked:e.value});store('flt',v);
+  var R=LIST.stk.filter(function(s){if(v.sec&&s.sec!==v.sec)return false;if(+v.sc&&s.sc<+v.sc)return false;
+   if(v.rsi==='lo'&&!(s.rsi<=30))return false;if(v.rsi==='mid'&&!(s.rsi>=40&&s.rsi<=60))return false;if(v.rsi==='hi'&&!(s.rsi>=70))return false;
+   if(v.liq&&s.v<+v.liq*1e6)return false;if(v.pe&&!(s.pe&&s.pe<=+v.pe))return false;if(v.up&&!(s.up!=null&&s.up>=+v.up))return false;
+   if(v.bn==='pos'&&!(s.bn>0))return false;if(v.bn==='neg'&&!(s.bn<0))return false;if(v.ev&&(s.ev||'').indexOf(v.ev)<0)return false;
+   if(v.r3==='up'&&!(s.r3>0))return false;if(v.r3==='dn'&&!(s.r3<0))return false;
+   if(v.m20&&!s.ma[0])return false;if(v.m50&&!s.ma[1])return false;if(v.m100&&!s.ma[2])return false;if(v.m200&&!s.ma[3])return false;
+   if(v.dis&&!s.dis)return false;if(v.sh&&!s.sh)return false;return true}).sort(function(a,b){return b.sc-a.sc||b.v-a.v});
+  $('#f_n').textContent=R.length+' سهم عدّوا الشروط';
+  $('#f_out').innerHTML='<div style="overflow-x:auto"><table><tr><th>السهم</th><th>السعر</th><th>درجة رايل</th><th>RSI</th><th>مكرر</th><th>للعادلة</th><th>الكبار 10ج</th></tr>'+R.slice(0,150).map(function(s){return '<tr data-s="'+s.t+'" style="cursor:pointer"><td><b>'+s.t+'</b><br><span class="mut">'+esc(s.n)+'</span></td><td>'+N(s.c)+'<br>'+pc(s.ch)+'</td><td><b style="color:'+scCol(s.sc)+'">'+f(s.sc,1)+'</b></td><td>'+N(s.rsi,0)+'</td><td>'+N(s.pe,1)+'</td><td>'+(s.up==null?'—':pc(s.up))+'</td><td class="'+(s.bn>=0?'up':'dn')+'">'+N(s.bn,1)+'</td></tr>'}).join('')+'</table></div><p class="disc">الترتيب حسب درجة رايل. «الكبار 10ج» = صافي الكبار بالمليون في الجلسات المتسجلة. المحتوى تعليمي مش توصية.</p>'}
+ run();app.onclick=function(e){var c=e.target.closest('[data-s]');if(c)go('s',c.dataset.s)}}
 function vMap(){app.onclick=null;var by={};LIST.stk.forEach(function(s){(by[s.sec]=by[s.sec]||[]).push(s)});
  var tot=function(a){return a.reduce(function(x,s){return x+s.v},0)};
  var secs=Object.keys(by).sort(function(a,b){return tot(by[b])-tot(by[a])});
