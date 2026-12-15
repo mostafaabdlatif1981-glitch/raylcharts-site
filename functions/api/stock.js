@@ -2,6 +2,7 @@
 // المشترك يكتب رمز السهم أو اسمه ← ياخد تحليل تعليمي من آخر إقفال، ويقدر يضيفه لـ «أسهمي» عشان ياخد تنبيه يومي بعد الإقفال.
 // الإعداد في KV (SUBS) تحت stk_cfg: {token, secret}. الداتا تحت stk_d (بتترفع كل يوم من /api/stkset). قايمة كل مشترك تحت stku_<uid>.
 // الصياغة تعليمية: ممنوع «اشتري/بيع/توصية».
+import STATIC from '../_lib/stkdata.js';
 
 async function tg(cfg, m, p) {
   const r = await fetch(`https://api.telegram.org/bot${cfg.token}/${m}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) });
@@ -54,7 +55,12 @@ const NOSUB = `خدمة <b>سهمك مع رايل</b> للمشتركين في <b
 ولو انت مشترك وشايف الرسالة دي، ابعت صورة التحويل على @RaylChartsBot ونظبطها لك.`;
 const NOSUB_KB = { inline_keyboard: [[{ text: '💰 الاشتراك في رايل برو', url: 'https://t.me/RaylChartsBot?start=stock' }]] };
 
-async function getData(env) { return JSON.parse((await env.SUBS.get('stk_d')) || '{"date":"","s":{}}'); }
+async function getData(env) {
+  const kv = JSON.parse((await env.SUBS.get('stk_d')) || '{"date":"","s":{}}');
+  // الداتا الثابتة من الريبو (lib/stkdata.js) بتكسب لو أحدث من KV
+  if (STATIC && STATIC.iso && (!kv.iso || STATIC.iso >= kv.iso)) return STATIC;
+  return kv;
+}
 async function getList(env, uid) { return JSON.parse((await env.SUBS.get('stku_' + uid)) || '[]'); }
 async function setList(env, uid, l) {
   await env.SUBS.put('stku_' + uid, JSON.stringify(l));
