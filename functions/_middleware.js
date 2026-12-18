@@ -1,4 +1,4 @@
-// RAYL: ممنوع فتح أو تحميل ملفات المحتوى مباشرة (قرار مصطفى 30/11/2026).
+// RAYL: ممنوع فتح أو تحميل ملفات المحتوى مباشرة.
 // الصور والفيديو بيشتغلوا عادي جوه صفحات الموقع، بس فتح الملف لوحده (تاب جديد/حفظ) بيترفض. وملفات PDF مقفولة خالص.
 const MEDIA = /\.(pdf|mp4|jpe?g|png|webp|webm|mov)$/i;
 export async function onRequest(ctx) {
@@ -6,7 +6,7 @@ export async function onRequest(ctx) {
   const url = new URL(request.url);
   if (!MEDIA.test(url.pathname)) return next();
   const p = url.pathname;
-  if (/^\/(favicon|apple-touch-icon|icon-|maskable-|badge-|avatar)/.test(p)) return next();
+  if (/^\/(favicon|apple-touch-icon|icon-|maskable-|badge-|avatar|og-rayl)/.test(p)) return next();
   const dest = request.headers.get('sec-fetch-dest') || '';
   const isPdf = /\.pdf$/i.test(p);
   // لينكات PDF القديمة لتقارير القطاعات وقائمة الدعوم: بدل ما تترفض، بتودّي على صفحة العرض الجديدة (5/12/2026)

@@ -1,4 +1,4 @@
-/* RAYL: منع التحميل والنسخ والطباعة (قرار مصطفى 30/11/2026) — المحتوى للمشاهدة على الموقع بس */
+/* RAYL: منع التحميل والنسخ والطباعة — المحتوى للمشاهدة على الموقع بس */
 (function(){
 var css=document.createElement('style');
 css.textContent='body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'+
