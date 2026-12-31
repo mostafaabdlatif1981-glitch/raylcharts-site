@@ -27,4 +27,4 @@ function init(){fix(document);new MutationObserver(function(m){m.forEach(functio
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 /* تهنئة 2027 (مؤقت لحد 2/1/2027) */
-(function(){if(Date.now()>Date.parse('2027-01-02T22:00:00Z'))return;var s=document.createElement('script');s.src='/ny27.js?v=1';s.defer=true;(document.head||document.documentElement).appendChild(s)})();
+(function(){if(Date.now()>Date.parse('2027-01-02T22:00:00Z'))return;var s=document.createElement('script');s.src='/ny27.js?v=2';s.defer=true;(document.head||document.documentElement).appendChild(s)})();

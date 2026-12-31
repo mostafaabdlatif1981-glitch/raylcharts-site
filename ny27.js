@@ -9,7 +9,7 @@ try{i=(parseInt(localStorage.getItem('ny27i')||'-1',10)+1)%L.length||0;}catch(e)
 function go(){
  var o=document.createElement('div');o.id='ny27';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','تهنئة رايل بالعام الجديد');
  o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(10,35,22,.82);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl';
- var b='font:800 18px "Playpen Sans Arabic",sans-serif;border:2px solid #14532D;border-radius:14px;padding:8px 18px;cursor:pointer;';
+ var b='font:800 19px \'Playpen Sans Arabic\',sans-serif;border:2px solid #14532D;border-radius:14px;padding:8px 18px;cursor:pointer;';
  o.innerHTML='<div style="display:flex;flex-direction:column;gap:10px;align-items:center;max-height:100%"><video playsinline muted preload="auto" poster="/media/ny27/'+L[i]+'.jpg" src="/media/ny27/'+L[i]+'.mp4" style="height:min(78vh,calc((100vw - 24px)*16/9));aspect-ratio:9/16;max-width:100%;border-radius:18px;background:#EAF5EC;display:block"></video><div style="display:flex;gap:10px"><button type="button" data-s style="'+b+'background:#fff;color:#14532D">🔊 شغّل الصوت</button><button type="button" data-x style="'+b+'background:#FFE07A;color:#14321F">ادخل الموقع ←</button></div></div>';
  document.body.appendChild(o);
  var v=o.querySelector('video'),s=o.querySelector('[data-s]'),x=o.querySelector('[data-x]'),t=null;
