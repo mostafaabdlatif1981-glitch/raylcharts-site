@@ -26,3 +26,5 @@ function fix(root){(root.querySelectorAll?root:document).querySelectorAll('video
 function init(){fix(document);new MutationObserver(function(m){m.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType===1)fix(n)})})}).observe(document.documentElement,{childList:true,subtree:true})}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+/* تهنئة 2027 (مؤقت لحد 2/1/2027) */
+(function(){if(Date.now()>Date.parse('2027-01-02T22:00:00Z'))return;var s=document.createElement('script');s.src='/ny27.js?v=1';s.defer=true;(document.head||document.documentElement).appendChild(s)})();
