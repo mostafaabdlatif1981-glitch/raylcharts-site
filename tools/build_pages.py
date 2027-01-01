@@ -134,3 +134,6 @@ for p, src in pages: x.append(f'<url><loc>{BASE}{p}</loc><lastmod>{lm(src)}</las
 x.append('</urlset>')
 wr('sitemap.xml', '\n'.join(x) + '\n')
 print(len(links), 'article/report pages •', len(TK), 'stock pages:', ' '.join(sorted(TK)), '• sitemap', len(MAIN) + len(pages))
+# التصميم الجديد 2027: ابني بيانات الشاشات (app/data.json) بعد الصفحات
+import subprocess, sys
+subprocess.run([sys.executable, 'tools/build_app.py'], check=True)
