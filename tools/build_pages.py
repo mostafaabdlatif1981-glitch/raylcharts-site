@@ -24,7 +24,7 @@ PRE = re.sub(r'<link rel="canonical"[^>]*>', '', PRE).replace(' class=on>', '>')
 ASSET = r"""(['"])(?!/|https?:|#|data:)((?:fonts/)?[\w.-]+\.(?:js|png|json|webmanifest|css|jpg|woff2)(?:\?[^'"]*)?)\1"""
 PRE = re.sub(ASSET, r'\1/\2\1', PRE); POST = re.sub(ASSET, r'\1/\2\1', POST)
 def page(path, title, desc, body, img=None, typ='article', css=''):
-    url = BASE + path; img = img or BASE + '/og-rayl.png'
+    url = BASE + path; img = img or BASE + '/og-rayl.png?v=27'
     head = (f'<link rel="canonical" href="{url}"><!--seo--><meta property="og:type" content="{typ}"><meta property="og:site_name" content="RAYL">'
             f'<meta property="og:locale" content="ar_EG"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
             f'<meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta name="twitter:card" content="summary_large_image">'
