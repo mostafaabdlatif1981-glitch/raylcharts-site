@@ -1,3 +1,4 @@
+import { topicOf, wants } from '../_lib/pushpref.js';
 // يبعت إشعار لكل المشتركين. محمي بـ SEND_KEY. يحتاج FCM_SA (ملف service account كامل كنص JSON) و SUBS (KV).
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
@@ -28,16 +29,18 @@ export async function onRequestPost({ request, env }) {
   }
   const sa = JSON.parse(env.FCM_SA); const at = await accessToken(sa);
   const data = { title: String(m.title || 'RAYL'), body: String(m.body || ''), url: String(m.url || 'https://raylcharts.com/'), tag: String(m.tag || '') };
-  let cursor, sent = 0, dead = 0, fail = 0;
+  const topic = topicOf(m), sym = (m.alert && m.alert.sym) || m.sym || '';
+  let cursor, sent = 0, dead = 0, fail = 0, skip = 0;
   do {
     const page = await env.SUBS.list({ prefix: 't:', cursor }); cursor = page.list_complete ? null : page.cursor;
     await Promise.all(page.keys.map(async k => {
+      if (!wants(k.metadata, topic, sym)) { skip++; return; }
       const token = k.name.slice(2);
       const r = await fetch(`https://fcm.googleapis.com/v1/projects/${sa.project_id}/messages:send`, { method: 'POST', headers: { authorization: 'Bearer ' + at, 'content-type': 'application/json' }, body: JSON.stringify({ message: { token, data, webpush: { headers: { Urgency: 'high', TTL: '86400' } } } }) });
       if (r.ok) sent++; else if (r.status === 404 || r.status === 400) { dead++; await env.SUBS.delete(k.name); } else fail++;
     }));
   } while (cursor);
-  return Response.json({ sent, dead, fail });
+  return Response.json({ sent, dead, fail, skip, topic });
 }
 export async function onRequestGet({ request, env }) {
   if (!env.SEND_KEY || request.headers.get('x-key') !== env.SEND_KEY) return new Response('no', { status: 403 });

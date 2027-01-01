@@ -5,29 +5,24 @@
   var V='10.12.2';
   if(!('serviceWorker' in navigator)||!('Notification' in window)||!('PushManager' in window))return;
   function ld(src){return new Promise(function(ok,no){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-  var btn=document.getElementById('pushbtn'); if(!btn)return;
   var done=false;try{done=localStorage.getItem('rayl_push')==='1'}catch(e){}
-  if(Notification.permission==='denied'){btn.style.display='none';return}
-  if(done&&Notification.permission==='granted'){btn.textContent='🔔 الإشعارات شغالة';btn.classList.add('on');}
-  btn.style.display='inline-flex';
-  async function enable(){
-    btn.textContent='⏳ لحظة…';
+  // pr = {t:'dcbin' الأنواع اللي اختارها, w:'COMI,TMGH' أسهمه}. بترجع جملة تتكتب للزائر
+  async function enable(pr){
     try{
       var p=await Notification.requestPermission();
-      if(p!=='granted'){btn.textContent='🔕 الإشعارات مقفولة من المتصفح';return}
-      var reg=await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      await ld('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js');
-      await ld('https://www.gstatic.com/firebasejs/'+V+'/firebase-messaging-compat.js');
+      if(p!=='granted')return 'الإشعارات مقفولة من المتصفح. افتحها من إعدادات الموقع في المتصفح وجرّب تاني.';
+      var reg=await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+      if(!window.firebase){await ld('https://www.gstatic.com/firebasejs/'+V+'/firebase-app-compat.js');await ld('https://www.gstatic.com/firebasejs/'+V+'/firebase-messaging-compat.js');}
       if(!firebase.apps.length)firebase.initializeApp(CFG);
       var tok=await firebase.messaging().getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});
       if(!tok)throw new Error('no token');
-      var r=await fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tok,ua:navigator.userAgent.slice(0,120)})});
+      var r=await fetch('/api/subscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:tok,ua:navigator.userAgent.slice(0,120),prefs:pr||undefined})});
       if(!r.ok)throw new Error('save '+r.status);
-      try{localStorage.setItem('rayl_push','1')}catch(e){}
-      btn.textContent='🔔 الإشعارات شغالة';btn.classList.add('on');
-    }catch(e){console.log('push',e);btn.textContent='⚠️ حصلت مشكلة، جرّب تاني'}
+      try{localStorage.setItem('rayl_push','1');if(pr)localStorage.setItem('rayl_pp',JSON.stringify(pr))}catch(e){}
+      return 'تمام، الإشعارات شغالة على الجهاز ده.';
+    }catch(e){console.log('push',e);return 'حصلت مشكلة. جرّب تاني بعد شوية.'}
   }
-  btn.onclick=enable;
-  // لو مفعّلة قبل كده: جدّد التوكن بهدوء
-  if(done&&Notification.permission==='granted'){setTimeout(function(){enable().catch(function(){})},4000)}
+  window.raylPush=enable;
+  // لو مفعّلة قبل كده: جدّد التوكن بهدوء وبنفس اختيارات صاحبه
+  if(done&&Notification.permission==='granted'){var pp=null;try{pp=JSON.parse(localStorage.getItem('rayl_pp'))}catch(e){}setTimeout(function(){enable(pp)},4000)}
 })();
