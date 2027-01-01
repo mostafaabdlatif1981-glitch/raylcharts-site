@@ -85,13 +85,18 @@ for t, reps in TK.items():
     para = (f'<p>{esc(nm)} (<b>{t}</b>) قفل على إقفال {SD["date"]} عند <b dir="ltr">{F(c)}</b> جنيه '
             f'(<bdi dir="ltr">{x.get("ch", 0):+.2f}%</bdi>). السهم {mas}.'
             + (f' مؤشر القوة النسبية RSI عند {x["rsi"]}.' if x.get('rsi') is not None else '')
-            + f' أقرب دعم {F(x.get("s1"))} وبعده {F(x.get("s2"))}، وأقرب مقاومة {F(x.get("r1"))} وبعدها {F(x.get("r2"))}.'
+            + (f' منطقة الدعم الأولى من {F(x["zs1"][0])} لـ {F(x["zs1"][1])} والتانية من {F(x["zs2"][0])} لـ {F(x["zs2"][1])}، ومنطقة المقاومة الأولى من {F(x["zr1"][0])} لـ {F(x["zr1"][1])} والتانية من {F(x["zr2"][0])} لـ {F(x["zr2"][1])}.'
+               + (f' المستهدف الصاعد {F(x["up"])} لو قفل فوق {F(x["upc"])} بحجم أعلى من المتوسط، والهابط {F(x["dn"])} لو قفل تحت {F(x["dnc"])}.' if x.get('up') else '')
+               if x.get('zs1') else f' أقرب دعم {F(x.get("s1"))} وبعده {F(x.get("s2"))}، وأقرب مقاومة {F(x.get("r1"))} وبعدها {F(x.get("r2"))}.')
             + (f' أعلى سعر في سنة {F(x["hi"])} وأقل سعر {F(x["lo"])}.' if x.get('hi') and x.get('lo') else '')
             + (f' متوسط التداول اليومي حوالي {x["lq"]:,.1f} مليون جنيه.' if x.get('lq') else '') + '</p>')
     tbl = ('<table class="fz"><tr><th>البند</th><th>القيمة</th></tr>' + ''.join(
         f'<tr><td>{a}</td><td dir="ltr">{F(x.get(k))}</td></tr>' for a, k in
         [('الإقفال', 'c'), ('متوسط 20 يوم', 'm20'), ('متوسط 50 يوم', 'm50'), ('متوسط 100 يوم', 'm100'), ('متوسط 200 يوم', 'm200'),
-         ('دعم 1', 's1'), ('دعم 2', 's2'), ('مقاومة 1', 'r1'), ('مقاومة 2', 'r2')] if x.get(k) is not None) + '</table>')
+         ('دعم 1', 's1'), ('دعم 2', 's2'), ('مقاومة 1', 'r1'), ('مقاومة 2', 'r2')] if x.get(k) is not None and not (x.get('zs1') and k[0] in 'sr')) + ''.join(
+        f'<tr><td>{a}</td><td dir="ltr">{F(x[k][0])} – {F(x[k][1])}</td></tr>' for a, k in
+        [('منطقة دعم 1', 'zs1'), ('منطقة دعم 2', 'zs2'), ('منطقة مقاومة 1', 'zr1'), ('منطقة مقاومة 2', 'zr2')] if x.get(k)) + ''.join(
+        f'<tr><td>{a}</td><td dir="ltr">{F(x[k])}</td></tr>' for a, k in [('مستهدف صاعد', 'up'), ('مستهدف هابط', 'dn')] if x.get(k) is not None) + '</table>')
     res = ''
     if t in RES:
         res = '<h2>📊 النتايج المالية</h2><ul>' + ''.join(
@@ -121,7 +126,7 @@ for src in ('articles.html', 'reports.html'):
 # ---------- خريطة الموقع ----------
 def lm(f):
     return subprocess.run(['git', 'log', '-1', '--format=%cs', '--', f], capture_output=True, text=True).stdout.strip() or __import__('datetime').date.today().isoformat()
-MAIN = ['index', 'stocks', 'market', 'news', 'indices', 'filter', 'levels', 'sector', 'fairvalue', 'reports', 'results', 'bigmoney', 'trades',
+MAIN = ['index', 'stocks', 'market', 'news', 'indices', 'filter', 'levels', 'sector', 'reports', 'results', 'bigmoney', 'trades',
         'ipo', 'articles', 'books', 'glossary', 'videos', 'academy', 'course-tech', 'course-fin']
 x = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for n in MAIN: x.append(f'<url><loc>{BASE}{"/" if n == "index" else "/" + n}</loc><lastmod>{lm(n + ".html")}</lastmod></url>')

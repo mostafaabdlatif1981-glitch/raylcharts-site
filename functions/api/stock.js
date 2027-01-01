@@ -100,7 +100,12 @@ export function analysis(sym, x, date) {
   L.push(`<b>🧭 الاتجاه</b>\n${trend}`);
   L.push([maLine(c, x.m20, 20), maLine(c, x.m50, 50), maLine(c, x.m100, 100), maLine(c, x.m200, 200)].join('\n'));
   if (x.rsi != null) L.push(`• RSI: ${Math.round(x.rsi)}${x.rsi >= 70 ? ' (تشبع شرائي، ممكن يهدى)' : x.rsi <= 30 ? ' (تشبع بيعي)' : ''}`);
-  if (x.s1) {
+  if (x.zs1) {
+    const z = a => `${f2(a[0])} – ${f2(a[1])}`;
+    L.push('');
+    L.push(`<b>📏 مناطق الأسبوع</b>\n🟢 دعم 1: ${z(x.zs1)}\n🟢 دعم 2: ${z(x.zs2)}\n🔴 مقاومة 1: ${z(x.zr1)}\n🔴 مقاومة 2: ${z(x.zr2)}`);
+    if (x.up != null) L.push(`<b>🎯 المستهدفات</b>\n⬆️ ${f2(x.up)} لو قفل فوق ${f2(x.upc)} بحجم أعلى من المتوسط\n⬇️ ${f2(x.dn)} لو قفل تحت ${f2(x.dnc)}`);
+  } else if (x.s1) {
     L.push('');
     L.push(`<b>📏 مستويات الأسبوع</b>\n🟢 دعم ${f2(x.s1)} ثم ${f2(x.s2)}\n🔴 مقاومة ${f2(x.r1)} ثم ${f2(x.r2)}`);
     L.push(`🛡️ إقفال تحت ${f2(x.s1)} يبقى إشارة ضعف، وتحت ${f2(x.s2)} أضعف. وإقفال فوق ${f2(x.r1)} إشارة قوة.`);

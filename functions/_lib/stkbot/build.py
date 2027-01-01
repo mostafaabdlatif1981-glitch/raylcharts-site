@@ -46,3 +46,8 @@ D={'date':cut.strftime('%d/%m'),'iso':CUT,'s':S}
 os.makedirs('/home/claude/raylcharts-site/functions/_lib',exist_ok=True)
 open('/home/claude/raylcharts-site/functions/_lib/stkdata.js','w').write('// داتا بوت «سهمك مع رايل» — آخر إقفال. بتتبني من stkbot/build.py\nexport default '+json.dumps(D,ensure_ascii=False,separators=(',',':'))+';\n')
 print(len(S),D['date']); print(json.dumps(S.get('COMI'),ensure_ascii=False))
+
+# مناطق الدعم والمقاومة والمستهدفات الأسبوعية (نفس تقارير القطاعات)
+import glob,subprocess
+cz=sorted(glob.glob('/home/claude/wk*/calc.json'),key=os.path.getmtime)
+if cz: subprocess.run([sys.executable,'/home/claude/raylcharts-site/tools/zones_merge.py',cz[-1]],cwd='/home/claude/raylcharts-site')
